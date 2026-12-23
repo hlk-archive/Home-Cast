@@ -6,7 +6,7 @@
 
 **免费、没有广告的电视投屏。** 装在安卓电视上，苹果手机和安卓手机都能投过来。
 
-[下载 APK](https://github.com/Jaqennn/LiteCast/releases/latest/download/LiteCast.apk) · [安装方法](#安装) · [恢复原样](#恢复原样) · [常见问题](#常见问题) · [English](README.en.md)
+[下载 APK](https://github.com/hlk-archive/Home-Cast/releases/latest/download/Home-Cast.apk) · [安装方法](#安装) · [恢复原样](#恢复原样) · [常见问题](#常见问题) · [English](README.en.md)
 
 </div>
 

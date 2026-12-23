@@ -6,7 +6,7 @@
 
 **Free, ad-free casting for Android TVs.** Install it on the TV and cast from an iPhone or an Android phone.
 
-[Download APK](https://github.com/Jaqennn/LiteCast/releases/latest/download/LiteCast.apk) · [Install](#install) · [Undo](#undo) · [FAQ](#faq) · [中文说明](README.md)
+[Download APK](https://github.com/hlk-archive/Home-Cast/releases/latest/download/Home-Cast.apk) · [Install](#install) · [Undo](#undo) · [FAQ](#faq) · [中文说明](README.md)
 
 </div>
 
