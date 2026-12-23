@@ -1,18 +1,25 @@
-LiteCast turns an Android TV into a casting receiver without accounts, ads or time limits.
+Home Cast turns an Android TV, box or projector into a casting receiver: cast from phones, computers and video apps. No account, no ads, no time limit.
 
 <b>Cast from</b>
 <ul>
 <li>iPhone, iPad and Mac: screen mirroring, AirPlay video and AirPlay music</li>
 <li>The TV / cast button of video apps on Android and iOS (DLNA)</li>
+<li>Mac screen mirroring; Windows compatibility receiver (limited by the system wireless-display stack)</li>
 </ul>
 
-<b>Made for the remote</b>
+<b>LAN file transfer</b>
 <ul>
-<li>Waits quietly in the background and starts with the TV</li>
-<li>The player pops up when a cast arrives and closes itself when it ends</li>
+<li>Send photos, videos and APKs by scanning a code or opening the link on a computer</li>
+<li>Up to 300 MB per file; APKs open the system install confirmation on the TV</li>
+</ul>
+
+<b>Made for the TV remote</b>
+<ul>
+<li>Toggle English / Simplified Chinese on the home screen; rename the casting device</li>
+<li>Starts at boot, waits in the background, pops up on a cast and closes itself after</li>
 <li>Seek with left/right (hold to go faster), OK to pause, Back twice to end mirroring</li>
 </ul>
 
 AirPlay is based on jqssun/android-airplay-server and UxPlay; the DLNA renderer comes from puppy-store-cast. DRM-protected content and proprietary casting protocols are not supported.
 
-AirPlay is a trademark of Apple Inc. LiteCast is not affiliated with Apple.
+AirPlay is a trademark of Apple Inc. Home Cast is not affiliated with Apple.

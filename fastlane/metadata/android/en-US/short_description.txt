@@ -1,1 +1,1 @@
-Free, ad-free casting receiver for Android TV: AirPlay mirroring and DLNA.
+Phone, computer and video-app casting receiver: AirPlay, DLNA, file transfer.
