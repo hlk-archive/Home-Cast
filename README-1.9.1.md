@@ -1,7 +1,5 @@
 # Home Cast 1.9.1
 
-基于 LiteCast 0.3.7 与 Home Cast HC3。原项目文档和许可见 README.md、LICENSE 和 THIRD_PARTY_NOTICES.md。本版本的构建与使用以本文为准。
-
 ## 构建
 
 使用 JDK 21 和 Android SDK 37，配置 ANDROID_HOME 或在 local.properties 中设置 sdk.dir。首次构建需要下载 Gradle 和依赖。Linux 或 macOS 执行 `./gradlew :app:assembleDebug`，Windows 执行 `gradlew.bat :app:assembleDebug`。输出为 app/build/outputs/apk/debug/app-debug.apk。
