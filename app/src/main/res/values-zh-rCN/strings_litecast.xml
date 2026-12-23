@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lc_app_name">Home Cast</string>
+    <string name="lc_device_label">在手机上选择这个名字</string>
+    <string name="lc_back_to_cast">回到投屏</string>
+    <string name="lc_action_rename">改名</string>
+    <string name="lc_action_settings">设置</string>
+
+    <string name="lc_status_airplay_ready">AirPlay 已就绪</string>
+    <string name="lc_status_airplay_starting">AirPlay 启动中…</string>
+    <string name="lc_status_airplay_no_network">AirPlay 没有网络</string>
+    <string name="lc_status_airplay_mdns_failed">AirPlay 广播失败</string>
+    <string name="lc_status_airplay_off">AirPlay 未开启</string>
+    <string name="lc_status_airplay_error">AirPlay 启动失败</string>
+    <string name="lc_status_dlna_ready">DLNA 已就绪</string>
+    <string name="lc_status_dlna_starting">DLNA 启动中…</string>
+    <string name="lc_status_dlna_off">DLNA 未开启</string>
+    <string name="lc_status_dlna_error">DLNA 没有网络</string>
+    <string name="lc_status_ip">本机 IP</string>
+
+    <string name="lc_card_apple_title">iPhone · iPad · Mac</string>
+    <string name="lc_card_apple_body">控制中心 → 屏幕镜像 → 选择「%1$s」。\n相册和 Safari 里的视频也可以点 AirPlay 按钮。</string>
+    <string name="lc_card_apps_title">手机上的视频 App</string>
+    <string name="lc_card_apps_body">播放视频时点 TV / 投屏 图标 → 选择「%1$s」。\n安卓和 iPhone 都可以。</string>
+
+    <string name="lc_receiver_paused">接收已暂停</string>
+    <string name="lc_receiver_paused_body">重新开始之前，手机找不到这台电视。</string>
+    <string name="lc_receiver_start">开始接收</string>
+    <string name="lc_overlay_title">让投屏自动弹出画面</string>
+    <string name="lc_overlay_body">在系统设置里为「Home Cast」开启「显示在其他应用上层」，看别的节目时手机一投屏，画面就会直接弹出来。</string>
+    <string name="lc_overlay_button">去开启</string>
+    <string name="lc_overlay_adb">找不到这个设置？用电脑执行：adb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
+
+    <string name="lc_rename_title">手机上显示的名字</string>
+    <string name="lc_rename_body">AirPlay 和 DLNA 共用这个名字。保存后接收会重启一下。</string>
+    <string name="lc_save">保存</string>
+    <string name="lc_cancel">取消</string>
+    <string name="lc_ok">好</string>
+    <string name="lc_on">开</string>
+    <string name="lc_off">关</string>
+
+    <string name="lc_settings_title">设置</string>
+    <string name="lc_setting_receiver">接收投屏</string>
+    <string name="lc_setting_receiver_desc">在后台安静运行，手机随时能找到这台电视</string>
+    <string name="lc_setting_dlna">DLNA（视频 App 投屏）</string>
+    <string name="lc_setting_dlna_desc">让视频 App 里的 TV / 投屏 按钮找到这台电视</string>
+    <string name="lc_setting_boot">开机自动启动</string>
+    <string name="lc_setting_boot_desc">电视重启后不用打开应用也能投屏</string>
+    <string name="lc_setting_keep_alive">保持后台运行</string>
+    <string name="lc_setting_keep_alive_desc">为极米 Z9X 开发：系统关掉Home Cast后，定时检查并自动恢复接收</string>
+    <string name="lc_setting_keep_alive_minutes">%1$d 分钟</string>
+    <string name="lc_setting_keep_alive_exemption">系统可能会拦截自动恢复，需要把Home Cast加入电池优化白名单，见 README 里的极米说明</string>
+    <string name="lc_setting_popup">投屏时自动弹出画面</string>
+    <string name="lc_setting_popup_on">已允许</string>
+    <string name="lc_setting_popup_off">还没有允许，点击打开系统设置</string>
+    <string name="lc_setting_popup_not_needed">当前安卓版本无需额外授权，投屏会自动弹出</string>
+    <string name="lc_overlay_open_failed">这台电视没有自带悬浮窗权限设置页，可用电脑执行：adb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
+    <string name="lc_setting_pin">AirPlay 需要配对码</string>
+    <string name="lc_setting_pin_desc">新设备连接时需输入电视上显示的配对码</string>
+    <string name="lc_setting_advanced">高级设置</string>
+    <string name="lc_setting_advanced_desc">解码器、分辨率、音频延迟、日志</string>
+    <string name="lc_setting_about">关于</string>
+    <string name="lc_about_body">版本 %1$s · GPL-3.0\n\nAirPlay 部分：jqssun/android-airplay-server 与 UxPlay。\nDLNA 部分：移植自 小狗便利店投屏（puppy-store-cast）。\n电视端体验参考了 sony-airplay-tv 与 SonyCast-AndroidTV。\n\n没有账号、没有广告、没有时长限制，投屏通过局域网传输。开启在线匹配歌词时，仅发送曲目信息。</string>
+
+    <string name="lc_player_preparing">正在准备视频…</string>
+    <string name="lc_player_live">直播</string>
+    <string name="lc_player_mirroring">屏幕镜像中</string>
+    <string name="lc_player_back_again">再按一次返回键断开投屏</string>
+    <string name="lc_player_music">AirPlay 音频 · %1$s</string>
+    <string name="lc_player_pin">在你的设备上输入这个配对码</string>
+
+    <string name="lc_key_ok">OK</string>
+    <string name="lc_key_back">返回</string>
+    <string name="lc_key_seek">10 秒（长按加速）</string>
+    <string name="lc_key_pause">播放 / 暂停</string>
+    <string name="lc_key_exit">退出</string>
+    <string name="lc_key_tracks_menu">↓ / 菜单</string>
+    <string name="lc_key_audio_subtitles">音轨 / 字幕</string>
+    <string name="lc_track_menu_title">音轨与字幕</string>
+    <string name="lc_track_menu_hint">↑↓ 选择 · OK 切换 · 返回关闭</string>
+    <string name="lc_track_audio">音轨</string>
+    <string name="lc_track_subtitles">字幕</string>
+    <string name="lc_track_subtitle_off">关闭字幕</string>
+    <string name="lc_track_unsupported">设备不支持</string>
+
+    <string name="lc_error_link_expired">链接已失效或被拒绝，请在手机上重新投屏。</string>
+    <string name="lc_error_mirror_start">电视无法启动屏幕镜像，请断开投屏后重新连接。</string>
+    <string name="lc_error_video_timeout">未能及时收到视频画面，请断开投屏后重新连接。</string>
+    <string name="lc_error_decode">这台电视无法解码这个视频。</string>
+    <string name="lc_error_unplayable">这个视频无法在这里播放。</string>
+    <string name="lc_error_network">网络连接中断了。</string>
+    <string name="lc_error_retrying">连接中断，%1$d 秒后重试…</string>
+    <string name="lc_error_probing">正在识别视频格式…</string>
+    <string name="lc_error_not_media">手机发来的是网页，不是视频。</string>
+    <string name="lc_error_slow_start">视频一直没加载出来。如果是油管这类境外网站的视频，需要电视本身能访问那个网站；也可以改用屏幕镜像。</string>
+    <string name="lc_error_unreachable">电视连不上视频服务器。油管这类网站需要电视本身能访问；也可以改用屏幕镜像。</string>
+    <string name="lc_cd_previous">上一首</string>
+    <string name="lc_cd_next">下一首</string>
+    <string name="lc_action_feedback">反馈</string>
+    <string name="lc_feedback_title">反馈问题</string>
+    <string name="lc_feedback_back">返回</string>
+    <string name="lc_feedback_body">遇到闪退或投屏失败，可点下方「扫码获取日志」复制到手机，也可直接用手机逐页拍照反馈。</string>
+    <string name="lc_feedback_channels">发送至 github.com/Jaqennn/LiteCast/issues 或联系原项目作者。</string>
+    <string name="lc_diag_no_records">暂无故障记录</string>
+    <string name="lc_diag_no_records_with_stages">暂无故障记录 · 当前投屏日志</string>
+    <string name="lc_feedback_brand">品牌</string>
+    <string name="lc_feedback_model">型号</string>
+    <string name="lc_feedback_android">安卓版本</string>
+    <string name="lc_feedback_version">Home Cast版本</string>
+    <string name="lc_setting_feedback">反馈问题</string>
+    <string name="lc_setting_feedback_desc">查看故障记录和设备信息，扫码或拍照反馈</string>
+    <string name="lc_error_feedback_hint">投不了？回到Home Cast主页，点右上角「反馈」告诉我们</string>
+    <string name="lc_rename_reset">恢复电视名称</string>
+    <string name="lc_network">网络</string>
+    <string name="lc_network_wifi">Wi-Fi 已连接</string>
+    <string name="lc_network_wired">有线网络</string>
+    <string name="lc_network_lan">局域网已连接</string>
+    <string name="lc_network_unavailable">网络未连接</string>
+    <string name="lc_setting_online_lyrics">在线匹配歌词</string>
+    <string name="lc_setting_online_lyrics_desc">听歌时按歌名查询公开歌词，仅发送曲目信息</string>
+    <string name="lc_music_dlna">DLNA 音频</string>
+    <string name="lc_music_playing">播放中</string>
+    <string name="lc_music_paused">已暂停</string>
+    <string name="lc_music_progress">播放进度</string>
+    <string name="lc_music_art">专辑封面</string>
+</resources>

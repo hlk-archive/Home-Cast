@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home Cast front-end strings (English). Chinese lives in values-zh-rCN. -->
+<resources>
+    <string name="lc_app_name">Home Cast</string>
+    <string name="lc_device_label">Pick this name on your phone</string>
+    <string name="lc_back_to_cast">Back to cast</string>
+    <string name="lc_action_rename">Rename</string>
+    <string name="lc_action_settings">Settings</string>
+
+    <string name="lc_status_airplay_ready">AirPlay ready</string>
+    <string name="lc_status_airplay_starting">AirPlay starting…</string>
+    <string name="lc_status_airplay_no_network">AirPlay: no network</string>
+    <string name="lc_status_airplay_mdns_failed">AirPlay discovery failed</string>
+    <string name="lc_status_airplay_off">AirPlay off</string>
+    <string name="lc_status_airplay_error">AirPlay failed to start</string>
+    <string name="lc_status_dlna_ready">DLNA ready</string>
+    <string name="lc_status_dlna_starting">DLNA starting…</string>
+    <string name="lc_status_dlna_off">DLNA off</string>
+    <string name="lc_status_dlna_error">DLNA: no network</string>
+    <string name="lc_status_ip">Local IP</string>
+
+    <string name="lc_card_apple_title">iPhone · iPad · Mac</string>
+    <string name="lc_card_apple_body">Control Center → Screen Mirroring → select “%1$s”.\nIn Photos and Safari, tap AirPlay on the video.</string>
+    <string name="lc_card_apps_title">Video apps</string>
+    <string name="lc_card_apps_body">Tap TV / Cast on the video → select “%1$s”.\nWorks on Android and iPhone.</string>
+
+    <string name="lc_receiver_paused">Receiving is paused</string>
+    <string name="lc_receiver_paused_body">Phones cannot find this TV until it is started again.</string>
+    <string name="lc_receiver_start">Start</string>
+    <string name="lc_overlay_title">Let casts pop up automatically</string>
+    <string name="lc_overlay_body">Allow “Display over other apps” for Home Cast, so a cast opens on screen even while you watch something else.</string>
+    <string name="lc_overlay_button">Allow</string>
+    <string name="lc_overlay_adb">No such setting? From a computer: adb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
+
+    <string name="lc_rename_title">Name shown on phones</string>
+    <string name="lc_rename_body">Used for both AirPlay and DLNA. Receiving restarts briefly after saving.</string>
+    <string name="lc_save">Save</string>
+    <string name="lc_cancel">Cancel</string>
+    <string name="lc_ok">OK</string>
+    <string name="lc_on">On</string>
+    <string name="lc_off">Off</string>
+
+    <string name="lc_settings_title">Settings</string>
+    <string name="lc_setting_receiver">Receive casts</string>
+    <string name="lc_setting_receiver_desc">Runs quietly in the background so phones can always find this TV</string>
+    <string name="lc_setting_dlna">DLNA (video apps)</string>
+    <string name="lc_setting_dlna_desc">Lets the TV / Cast button inside video apps find this TV</string>
+    <string name="lc_setting_boot">Start with the TV</string>
+    <string name="lc_setting_boot_desc">Be ready after a restart without opening the app</string>
+    <string name="lc_setting_keep_alive">Keep Home Cast running</string>
+    <string name="lc_setting_keep_alive_desc">Made for the XGIMI Z9X, whose system closes background apps. Checks regularly and starts receiving again</string>
+    <string name="lc_setting_keep_alive_minutes">%1$d min</string>
+    <string name="lc_setting_keep_alive_exemption">Android may block the recovery: Home Cast needs a battery optimization exemption, see the XGIMI entry in the README</string>
+    <string name="lc_setting_popup">Pop up when a cast starts</string>
+    <string name="lc_setting_popup_on">Allowed</string>
+    <string name="lc_setting_popup_off">Not allowed yet — opens the system setting</string>
+    <string name="lc_setting_popup_not_needed">Not needed on this Android version — casts pop up automatically</string>
+    <string name="lc_overlay_open_failed">This TV has no overlay permission settings screen. Run via ADB: adb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
+    <string name="lc_setting_pin">Ask for a PIN (AirPlay)</string>
+    <string name="lc_setting_pin_desc">New devices must enter a code shown on the TV</string>
+    <string name="lc_setting_advanced">Advanced</string>
+    <string name="lc_setting_advanced_desc">Decoder, resolution, audio latency, logs</string>
+    <string name="lc_setting_about">About</string>
+    <string name="lc_about_body">Version %1$s · GPL-3.0\n\nAirPlay: jqssun/android-airplay-server and UxPlay.\nDLNA: ported from 小狗便利店投屏 (puppy-store-cast).\nTV behaviour inspired by sony-airplay-tv and SonyCast-AndroidTV.\n\nNo accounts, no ads, no time limits. Casting uses your local network. Online lyrics lookups send only track information.</string>
+
+    <string name="lc_player_preparing">Preparing video…</string>
+    <string name="lc_player_live">LIVE</string>
+    <string name="lc_player_mirroring">Screen mirroring</string>
+    <string name="lc_player_back_again">Press Back again to disconnect</string>
+    <string name="lc_player_music">AirPlay audio · %1$s</string>
+    <string name="lc_player_pin">Enter this code on your device</string>
+
+    <string name="lc_key_ok">OK</string>
+    <string name="lc_key_back">Back</string>
+    <string name="lc_key_seek">10s (hold to scan)</string>
+    <string name="lc_key_pause">Play / pause</string>
+    <string name="lc_key_exit">Exit</string>
+    <string name="lc_key_tracks_menu">↓ / Menu</string>
+    <string name="lc_key_audio_subtitles">Audio / subtitles</string>
+    <string name="lc_track_menu_title">Audio &amp; subtitles</string>
+    <string name="lc_track_menu_hint">↑↓ Choose · OK Select · Back to close</string>
+    <string name="lc_track_audio">Audio</string>
+    <string name="lc_track_subtitles">Subtitles</string>
+    <string name="lc_track_subtitle_off">Off</string>
+    <string name="lc_track_unsupported">Unsupported</string>
+
+    <string name="lc_error_link_expired">The link has expired or was refused. Cast again from your phone.</string>
+    <string name="lc_error_mirror_start">The TV could not start screen mirroring. Reconnect and try again.</string>
+    <string name="lc_error_video_timeout">No video frame arrived in time. Reconnect and try again.</string>
+    <string name="lc_error_decode">This TV cannot decode this video.</string>
+    <string name="lc_error_unplayable">This video cannot be played here.</string>
+    <string name="lc_error_network">The network connection was lost.</string>
+    <string name="lc_error_retrying">Connection interrupted, retrying in %1$d s…</string>
+    <string name="lc_error_probing">Checking the stream format…</string>
+    <string name="lc_error_not_media">The phone sent a web page instead of a video.</string>
+    <string name="lc_error_slow_start">The video is taking a long time to load. Videos from sites the TV itself cannot reach (YouTube, where it is blocked) will not play this way; screen mirroring still works.</string>
+    <string name="lc_error_unreachable">The TV cannot reach the video\'s server. Sites like YouTube must be reachable from the TV itself; screen mirroring still works.</string>
+    <string name="lc_cd_previous">Previous</string>
+    <string name="lc_cd_next">Next</string>
+    <string name="lc_action_feedback">Feedback</string>
+    <string name="lc_feedback_title">Feedback</string>
+    <string name="lc_feedback_back">Back</string>
+    <string name="lc_feedback_body">If Home Cast crashes or casting fails, select “Scan for logs” below to copy on your phone, or photograph each page.</string>
+    <string name="lc_feedback_channels">Send to github.com/Jaqennn/LiteCast/issues or message the original project author.</string>
+    <string name="lc_diag_no_records">No diagnostic records</string>
+    <string name="lc_diag_no_records_with_stages">No fault recorded · Current casting logs</string>
+    <string name="lc_feedback_brand">Brand</string>
+    <string name="lc_feedback_model">Model</string>
+    <string name="lc_feedback_android">Android</string>
+    <string name="lc_feedback_version">Home Cast</string>
+    <string name="lc_setting_feedback">Feedback</string>
+    <string name="lc_setting_feedback_desc">View diagnostic reports and device details, scan or photograph to share</string>
+    <string name="lc_error_feedback_hint">Can\'t cast? Tell us: Home Cast home screen → Feedback</string>
+    <string name="lc_rename_reset">Use TV name</string>
+    <string name="lc_network">Network</string>
+    <string name="lc_network_wifi">Wi-Fi connected</string>
+    <string name="lc_network_wired">Ethernet</string>
+    <string name="lc_network_lan">LAN connected</string>
+    <string name="lc_network_unavailable">Network disconnected</string>
+    <string name="lc_setting_online_lyrics">Match lyrics online</string>
+    <string name="lc_setting_online_lyrics_desc">Look up public lyrics by song title. Only track information is sent.</string>
+    <string name="lc_music_dlna">DLNA audio</string>
+    <string name="lc_music_playing">Playing</string>
+    <string name="lc_music_paused">Paused</string>
+    <string name="lc_music_progress">Playback progress</string>
+    <string name="lc_music_art">Album cover</string>
+</resources>
