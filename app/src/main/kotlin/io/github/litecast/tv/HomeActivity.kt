@@ -1,4 +1,10 @@
 /*
+ * Home Cast adaptation and subsequent modifications (2026).
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Existing copyright and license notices remain applicable.
+ */
+
+/*
  * Copyright (C) 2026 LiteCast contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -111,7 +117,6 @@ class HomeActivity : ComponentActivity() {
     private val binding = ServiceBinding(this)
     private val homeOwner = Any()
     private val screen = mutableStateOf(Screen.HOME)
-    private var feedbackFrom = Screen.HOME
     private var pendingPermissionRetry = false
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (hasLocalNetwork()) {
@@ -121,12 +126,7 @@ class HomeActivity : ComponentActivity() {
         }
     }
 
-    private enum class Screen { HOME, SETTINGS, FEEDBACK, PHONE, FILES, COMPUTER }
-
-    private fun openFeedback(from: Screen) {
-        feedbackFrom = from
-        screen.value = Screen.FEEDBACK
-    }
+    private enum class Screen { HOME, SETTINGS, PHONE, FILES, COMPUTER }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
@@ -172,7 +172,7 @@ class HomeActivity : ComponentActivity() {
                 val svc = binding.service.value
                 when (screen.value) {
                     Screen.HOME -> HomeScreen(svc,
-                        onSettings = { screen.value = Screen.SETTINGS }, onFeedback = { openFeedback(Screen.HOME) },
+                        onSettings = { screen.value = Screen.SETTINGS },
                         onPhone = { screen.value = Screen.PHONE }, onFiles = { screen.value = Screen.FILES },
                         onComputer = { screen.value = Screen.COMPUTER })
                     Screen.PHONE, Screen.COMPUTER -> {
@@ -185,13 +185,10 @@ class HomeActivity : ComponentActivity() {
                     }
                     Screen.SETTINGS -> {
                         BackHandler { screen.value = Screen.HOME }
-                        SettingsScreen(svc, onFeedback = { openFeedback(Screen.SETTINGS) }, onBack = { screen.value = Screen.HOME },
+                        SettingsScreen(svc, onBack = { screen.value = Screen.HOME },
                             onLanguage = { language -> AppLanguage.select(this@HomeActivity, language); recreate() })
                     }
-                    Screen.FEEDBACK -> {
-                        BackHandler { screen.value = feedbackFrom }
-                        FeedbackScreen(onBack = { screen.value = feedbackFrom })
-                    }
+
                 }
             }
         }
@@ -254,7 +251,7 @@ internal data class HomeUi(
 )
 
 @Composable
-private fun HomeScreen(svc: AirPlayService?, onSettings: () -> Unit, onFeedback: () -> Unit,
+private fun HomeScreen(svc: AirPlayService?, onSettings: () -> Unit,
                        onPhone: () -> Unit, onFiles: () -> Unit, onComputer: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(Prefs.NAME, Context.MODE_PRIVATE) }
@@ -295,7 +292,6 @@ private fun HomeScreen(svc: AirPlayService?, onSettings: () -> Unit, onFeedback:
         },
         onStartReceiver = { svc?.startServer() },
         onAllowPopUp = { openOverlaySettings(context) },
-        onFeedback = onFeedback,
         onPhone = onPhone, onFiles = onFiles, onComputer = onComputer,
     )
 
@@ -320,7 +316,6 @@ internal fun HomeContent(
     onBackToCast: () -> Unit,
     onStartReceiver: () -> Unit,
     onAllowPopUp: () -> Unit,
-    onFeedback: () -> Unit = {},
     onPhone: () -> Unit = {},
     onFiles: () -> Unit = {},
     onComputer: () -> Unit = {},
@@ -356,7 +351,6 @@ internal fun HomeContent(
                 PillButton(stringResource(R.string.lc_action_rename), TvSymbols.Edit, labelSize = toolSize, onClick = onRename)
                 PillButton(stringResource(R.string.lc_action_settings), TvSymbols.Settings,
                     Modifier.focusRequester(settingsFocus), emphasized = true, labelSize = toolSize, onClick = onSettings)
-                PillButton(stringResource(R.string.lc_action_feedback), TvSymbols.Feedback, labelSize = toolSize, onClick = onFeedback)
             }
             Spacer(Modifier.height(height * .035f))
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -579,7 +573,7 @@ internal data class SettingsUi(
 )
 
 @Composable
-internal fun SettingsScreen(svc: AirPlayService?, onFeedback: () -> Unit, onBack: () -> Unit, onLanguage: (String) -> Unit = {}) {
+internal fun SettingsScreen(svc: AirPlayService?, onBack: () -> Unit, onLanguage: (String) -> Unit = {}) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(Prefs.NAME, Context.MODE_PRIVATE) }
     val network = receiverNetwork(svc)
@@ -624,7 +618,6 @@ internal fun SettingsScreen(svc: AirPlayService?, onFeedback: () -> Unit, onBack
         onTogglePin = { prefs.edit { putBoolean(Prefs.REQUIRE_PIN.key, !pin) } },
         onAdvanced = { context.startActivity(Intent(context, MainActivity::class.java)) },
         onAbout = { about = true },
-        onFeedback = onFeedback,
         onEditName = { editingName = true },
         language = AppLanguage.label(context), onLanguage = { choosingLanguage = true },
     )
@@ -679,7 +672,6 @@ internal fun SettingsContent(
     onTogglePin: () -> Unit,
     onAdvanced: () -> Unit,
     onAbout: () -> Unit,
-    onFeedback: () -> Unit = {},
     onToggleLyrics: () -> Unit = {},
     onBack: () -> Unit = {},
     onCycleKeepAlive: () -> Unit = {},
@@ -700,7 +692,7 @@ internal fun SettingsContent(
             .padding(horizontal = 26.dp, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.lc_settings_title), style = Tv.Title, modifier = Modifier.weight(1f))
-                PillButton(stringResource(R.string.lc_feedback_back), icon = TvSymbols.Back, onClick = onBack)
+                PillButton(stringResource(R.string.hc_back), icon = TvSymbols.Back, onClick = onBack)
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -744,7 +736,6 @@ internal fun SettingsContent(
                 )
                 SettingRow(stringResource(R.string.lc_setting_pin), stringResource(R.string.lc_setting_pin_desc), flag(ui.pin), ui.pin, onClick = onTogglePin)
                 SettingRow(stringResource(R.string.lc_setting_advanced), stringResource(R.string.lc_setting_advanced_desc), null, onClick = onAdvanced)
-                SettingRow(stringResource(R.string.lc_setting_feedback), stringResource(R.string.lc_setting_feedback_desc), null, onClick = onFeedback)
                 SettingRow(stringResource(R.string.lc_setting_about), ui.version, null, onClick = onAbout)
                 SettingRow(stringResource(R.string.lc_hub_language), stringResource(R.string.lc_hub_language_desc),
                     language, onClick = onLanguage)

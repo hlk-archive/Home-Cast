@@ -3,7 +3,7 @@
   <string name="lc_hub_phone">Phone &amp; video casting</string>
   <string name="lc_hub_phone_desc">Phone mirroring and video app casting</string>
   <string name="lc_hub_files">File transfer assistant</string>
-  <string name="lc_hub_files_desc">Send photos, videos and APKs over LAN</string>
+  <string name="lc_hub_files_desc">Send files of any format over LAN</string>
   <string name="lc_hub_computer">Computer casting</string>
   <string name="lc_hub_computer_desc">Mac AirPlay and Windows compatibility</string>
   <string name="lc_hub_cast_name">Casting name: %1$s</string>
@@ -12,16 +12,8 @@
   <string name="lc_hub_mac_mirror">AirPlay screen mirroring</string>
   <string name="lc_hub_mac_mirror_desc">Mac Control Center → Screen Mirroring. Also affects iPhone mirroring.</string>
   <string name="lc_hub_win">Windows · Win + K</string>
-  <string name="lc_hub_win_unavailable">On Fire TV hold Home, select Mirroring, then press Win + K on the PC. If missing, reception may be unsupported.</string>
-  <string name="win_lan">Windows direct · MS-MICE LAN receiver</string>
-  <string name="win_start">Try Miracast</string>
-  <string name="win_settings">Display settings</string>
-  <string name="win_old">Android 14 receiver API unavailable. Hold Home to look for Mirroring.</string>
-  <string name="win_denied">Wireless display configuration denied by system. Unable to advertise. Press Back.</string>
-  <string name="win_wifi">Wi-Fi Direct unavailable. Check Wi-Fi and Nearby devices permission.</string>
-  <string name="win_wait">Press Win + K on the PC, select this TV and approve pairing. Back stops reception.</string>
-  <string name="win_connect">Negotiating video…</string>
-  <string name="win_end">Connection ended or unsupported format. Press Back.</string>
+  <string name="lc_hub_win_unavailable">Home Cast implements the MS-MICE receiver. Start it, then press Win + K. The TV shows LAN and wireless discovery status.</string>
+  <string name="win_start">Start Windows wireless display</string>
   <string name="lc_hub_service_running">Receiver service running</string>
   <string name="lc_hub_transfer_session">File receiving session</string>
   <string name="lc_hub_transfer_failed">Unable to start the LAN transfer server</string>
@@ -29,7 +21,7 @@
   <string name="lc_hub_starting">Starting…</string>
   <string name="lc_hub_waiting">Waiting to receive files</string>
   <string name="lc_hub_scan">Scan with a phone or open the URL on a computer</string>
-  <string name="lc_hub_transfer_help">Use the same LAN. Media opens on the TV; APKs open the system installation confirmation screen. Up to 300 MB per file.</string>
+  <string name="lc_hub_transfer_help">Up to 300 MB per file. Supported media or APK confirmation opens after the batch; other files are saved.</string>
   <string name="lc_hub_received">Received files</string>
   <string name="lc_hub_none">No received files yet</string>
   <string name="lc_hub_open">Open</string>
@@ -45,4 +37,6 @@
   <string name="hc_view">Picture</string>
   <string name="hc_rate">Speed</string>
   <string name="hc_controls">↑↓ Select   ←→ Change   OK Close</string>
+  <string name="hc_file_saved">File saved. No compatible app is installed to open it.</string>
+  <string name="hc_storage_available">Available storage: %1$s</string>
 </resources>

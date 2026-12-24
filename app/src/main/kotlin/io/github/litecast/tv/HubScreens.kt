@@ -1,3 +1,9 @@
+/*
+ * Home Cast adaptation and subsequent modifications (2026).
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Existing copyright and license notices remain applicable.
+ */
+
 package io.github.litecast.tv
 
 import android.content.ClipData
@@ -99,7 +105,7 @@ private fun HubPage(title: String, onBack: () -> Unit, content: @Composable Colu
             .padding(horizontal = maxWidth * .027f, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = Tv.Title, modifier = Modifier.weight(1f))
-                PillButton(stringResource(R.string.lc_feedback_back), TvSymbols.Back,
+                PillButton(stringResource(R.string.hc_back), TvSymbols.Back,
                     modifier = Modifier.focusRequester(backFocus), onClick = onBack)
             }
             Spacer(Modifier.height(12.dp))
@@ -147,19 +153,10 @@ internal fun CastSetupScreen(svc: AirPlayService?, computer: Boolean, onBack: ()
                 }
             }
             Text(stringResource(R.string.lc_hub_win), style = Tv.Title)
-            PillButton(stringResource(R.string.win_lan),emphasized=true) { context.startActivity(Intent(context,LanWindows::class.java)) }
-            Text(stringResource(R.string.lc_hub_win_unavailable), style = Tv.Body.copy(color = Tv.Warning))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PillButton(stringResource(R.string.win_start)) {
-                    if (Build.VERSION.SDK_INT >= 34) context.startActivity(Intent(context,WindowsCast::class.java))
-                    else Toast.makeText(context,R.string.win_old,Toast.LENGTH_LONG).show()
-                }
-                PillButton(stringResource(R.string.win_settings)) {
-                    if (runCatching { context.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS)) }.isFailure)
-                        runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
-                            .onFailure { Toast.makeText(context,R.string.lc_hub_win_unavailable,Toast.LENGTH_LONG).show() }
-                }
+            PillButton(stringResource(R.string.win_start), emphasized = true) {
+                context.startActivity(Intent(context,WindowsCast::class.java))
             }
+            Text(stringResource(R.string.lc_hub_win_unavailable), style = Tv.Body.copy(color = Tv.TextSecondary))
         } else {
             SettingRow(stringResource(R.string.lc_setting_receiver), stringResource(R.string.lc_setting_receiver_desc),
                 if (receiver) on else off, receiver, onClick = ::toggleReceiver)
@@ -180,11 +177,31 @@ internal fun CastSetupScreen(svc: AirPlayService?, computer: Boolean, onBack: ()
     }
 }
 
+private fun fileMediaType(file: File): String? {
+    val ext=file.extension.lowercase(java.util.Locale.ROOT)
+    return when (ext) {
+        "jpg","jpeg","png","gif","webp","heic","heif","bmp","avif","tif","tiff" -> "image/*"
+        "mp4","m4v","mov","mkv","avi","wmv","webm","mpg","mpeg","ts","m2ts","3gp","flv","rmvb","vob","mxf" -> "video/*"
+        "mp3","wav","aac","m4a","flac","ogg","opus","wma","alac","aiff" -> "audio/*"
+        else -> android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
+    }
+}
+
 private fun launchFile(context: Context, file: File) {
     if (!file.extension.equals("apk", true)) {
-        runCatching {
-            context.startActivity(Intent(context, TransferViewerActivity::class.java).putExtra("filename", file.name))
-        }.onFailure { Toast.makeText(context, R.string.lc_hub_open_failed, Toast.LENGTH_LONG).show() }
+        val mime=fileMediaType(file)
+        if(mime?.startsWith("image/")==true || mime?.startsWith("video/")==true || mime?.startsWith("audio/")==true) {
+            runCatching {
+                context.startActivity(Intent(context, TransferViewerActivity::class.java).putExtra("filename", file.name))
+            }.onFailure { Toast.makeText(context, R.string.lc_hub_open_failed, Toast.LENGTH_LONG).show() }
+        } else {
+            // Non-media files are saved as data. Open only by an explicit TV action.
+            runCatching {
+                val uri=FileProvider.getUriForFile(context,context.packageName+".fileprovider",file)
+                context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,mime ?: "application/octet-stream")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            }.onFailure { Toast.makeText(context, R.string.hc_file_saved, Toast.LENGTH_LONG).show() }
+        }
         return
     }
     val type = "application/vnd.android.package-archive"
@@ -241,16 +258,19 @@ internal fun FileTransferScreen(onBack: () -> Unit) {
     var failed by remember { mutableStateOf(false) }
     val handler = remember { Handler(Looper.getMainLooper()) }
     val chinese = remember { AppLanguage.current(context) == "zh" }
-    val receivedAction by rememberUpdatedState<(File) -> Unit>({ file ->
-        received = files()
-        if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) open(file)
+    val receivedAction by rememberUpdatedState<() -> Unit>({ received=files() })
+    val openAction by rememberUpdatedState<(File) -> Unit>({ file ->
+        val mime=fileMediaType(file)
+        if (file.isFile && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            (file.extension.equals("apk",true) || mime?.startsWith("image/")==true ||
+                mime?.startsWith("video/")==true || mime?.startsWith("audio/")==true)) open(file)
     })
     DisposableEffect(ip, enabled) {
         val active = java.util.concurrent.atomic.AtomicBoolean(true)
         val session = if (enabled && !ip.isNullOrBlank()) runCatching {
-            FileTransferServer.start(ip!!, directory, chinese) { file ->
-                handler.post { if (active.get()) receivedAction(file) }
-            }
+            FileTransferServer.start(ip!!, directory, chinese,
+                onReceived = { handler.post { if (active.get()) receivedAction() } },
+                onOpen = { file -> handler.post { if (active.get()) openAction(file) } })
         }.getOrNull() else null
         server = session
         failed = enabled && !ip.isNullOrBlank() && session == null
@@ -309,6 +329,7 @@ internal fun FileTransferScreen(onBack: () -> Unit) {
                     Text(url, style = Tv.Caption.copy(color = Tv.Brand, fontFamily = FontFamily.Monospace))
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(R.string.lc_hub_transfer_help), style = Tv.Body)
+                    Text(stringResource(R.string.hc_storage_available, android.text.format.Formatter.formatFileSize(context,directory.usableSpace)), style=Tv.Caption)
                 }
             }
         }

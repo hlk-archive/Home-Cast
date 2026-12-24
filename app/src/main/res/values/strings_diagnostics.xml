@@ -1,12 +1,12 @@
 <resources>
     <string name="lc_diag_title">Diagnostic report</string>
     <string name="lc_diag_page">Diagnostic report · %1$d / %2$d</string>
-    <string name="lc_diag_photo">Select “Scan for logs” to copy a summary or download the full log on your phone. You can also photograph each page. Include the steps that led to the problem at github.com/Jaqennn/LiteCast/issues or in a private message to the author. Logs are never uploaded automatically.</string>
+    <string name="lc_diag_photo">Scan to view or save logs on your phone. Logs are never uploaded automatically.</string>
     <string name="lc_diag_native">AirPlay could not load its native component. DLNA can continue if available. The technical error below needs developer review.</string>
     <string name="lc_diag_interrupted">The previous startup did not finish. The process may have crashed or been ended. No complete crash log is available; the last recorded stage appears below.</string>
     <string name="lc_diag_crash">An error was saved before the app exited. Photograph this report before trying again.</string>
     <string name="lc_diag_start">A receiver component could not start. The recorded error appears below.</string>
-    <string name="lc_diag_empty">No error has been saved. Include these device details, what you did, and what appeared on the TV in your feedback.</string>
+    <string name="lc_diag_empty">No error has been saved.</string>
     <string name="lc_diag_previous">Previous</string>
     <string name="lc_diag_next">Next</string>
     <string name="lc_diag_qr">Scan for logs</string>

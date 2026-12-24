@@ -1,3 +1,9 @@
+/*
+ * Home Cast adaptation and subsequent modifications (2026).
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Existing copyright and license notices remain applicable.
+ */
+
 package io.github.litecast.lyrics
 
 import android.content.Context
@@ -18,7 +24,7 @@ internal const val ONLINE_LYRICS_PREF = "online_match_lyrics"
 
 internal class LyricsRepository private constructor(context: Context) {
     private val cache = LyricsCache(File(context.cacheDir, "lyrics-v1"))
-    private val agent = "LiteCast/${LiteCast.versionName(context)} (https://github.com/Jaqennn/LiteCast)"
+    private val agent = "HomeCast/${LiteCast.versionName(context)}"
 
     suspend fun lookup(track: TrackQuery, simplify: Boolean, enabled: () -> Boolean): List<LyricLine> =
         suspendCancellableCoroutine { result ->

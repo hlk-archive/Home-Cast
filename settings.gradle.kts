@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LiteCast"
+rootProject.name = "Home Cast"
 include(":app")

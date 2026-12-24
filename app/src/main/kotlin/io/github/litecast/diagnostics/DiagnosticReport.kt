@@ -1,3 +1,9 @@
+/*
+ * Home Cast adaptation and subsequent modifications (2026).
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Existing copyright and license notices remain applicable.
+ */
+
 /* SPDX-License-Identifier: GPL-3.0-only */
 package io.github.litecast.diagnostics
 
@@ -15,7 +21,7 @@ data class DiagnosticReport(
     val detail: String,
     val recoveryRequired: Boolean = false,
 ) {
-    fun text(): String = "LiteCast $code / $id\n" +
+    fun text(): String = "Home Cast $code / $id\n" +
         SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT).format(Date(time)) +
         "\n$device\nStage: $stage\n\n$detail"
 

@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
-    <uses-permission android:name="android.permission.CONFIGURE_WIFI_DISPLAY" />
+    <uses-permission android:name="android.permission.OVERRIDE_WIFI_CONFIG" />
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" />
     <uses-feature android:name="android.hardware.wifi.direct" android:required="false" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
@@ -52,7 +52,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AirPlayServer">
         <activity android:name="io.github.litecast.tv.WindowsCast" android:exported="false" android:theme="@style/Theme.LiteCast.Player" />
-        <activity android:name="io.github.litecast.tv.LanWindows" android:exported="false" android:theme="@style/Theme.LiteCast.Player" />
 
         <!-- LiteCast: TV home screen is the launcher entry -->
         <activity

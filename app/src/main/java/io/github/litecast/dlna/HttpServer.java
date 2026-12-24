@@ -1,4 +1,10 @@
 /*
+ * Home Cast adaptation and subsequent modifications (2026).
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Existing copyright and license notices remain applicable.
+ */
+
+/*
  * Copyright (C) 2026 小狗便利店投屏 contributors
  * Copyright (C) 2026 LiteCast contributors
  * SPDX-License-Identifier: GPL-3.0-only
@@ -145,7 +151,7 @@ public final class HttpServer implements AutoCloseable {
                 boolean head = r.method.equals("HEAD");
                 if (r.path.equals("/description.xml") || r.path.equals("/")) {
                     if (r.path.equals("/") && !acceptsXml(r)) {
-                        send(client, 200, Map.of(), "text/html; charset=utf-8", "<!doctype html><meta charset='utf-8'><title>LiteCast</title><h1>LiteCast</h1><p>"
+                        send(client, 200, Map.of(), "text/html; charset=utf-8", "<!doctype html><meta charset='utf-8'><title>Home Cast</title><h1>Home Cast</h1><p>"
                                 + Xml.escape(friendlyName.get()) + "</p>", head);
                     } else {
                         send(client, 200, Map.of(), "text/xml; charset=\"utf-8\"", Dlna.description(uuid, base, friendlyName.get(), version), head);

@@ -84,7 +84,7 @@ class DiagnosticActivity : Activity() {
         previous = button(R.string.lc_diag_previous) { page--; render() }
         next = button(R.string.lc_diag_next) { page++; render() }
         val qrShare = button(R.string.lc_diag_qr) { openQrShare() }
-        val back = button(R.string.lc_feedback_back) { finish() }
+        val back = button(R.string.hc_back) { finish() }
         val buttons = mutableListOf(previous, next, qrShare, back)
         if (recovery) buttons.add(button(R.string.lc_diag_retry) {
             Diagnostics.allowRetry()

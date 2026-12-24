@@ -60,7 +60,7 @@
     <string name="lc_setting_advanced">高级设置</string>
     <string name="lc_setting_advanced_desc">解码器、分辨率、音频延迟、日志</string>
     <string name="lc_setting_about">关于</string>
-    <string name="lc_about_body">版本 %1$s · GPL-3.0\n\nAirPlay 部分：jqssun/android-airplay-server 与 UxPlay。\nDLNA 部分：移植自 小狗便利店投屏（puppy-store-cast）。\n电视端体验参考了 sony-airplay-tv 与 SonyCast-AndroidTV。\n\n没有账号、没有广告、没有时长限制，投屏通过局域网传输。开启在线匹配歌词时，仅发送曲目信息。</string>
+    <string name="lc_about_body">版本 %1$s · GPL-3.0\n\n投屏通过局域网传输。开启在线匹配歌词时，仅发送曲目信息。</string>
 
     <string name="lc_player_preparing">正在准备视频…</string>
     <string name="lc_player_live">直播</string>
@@ -96,20 +96,9 @@
     <string name="lc_error_unreachable">电视连不上视频服务器。油管这类网站需要电视本身能访问；也可以改用屏幕镜像。</string>
     <string name="lc_cd_previous">上一首</string>
     <string name="lc_cd_next">下一首</string>
-    <string name="lc_action_feedback">反馈</string>
-    <string name="lc_feedback_title">反馈问题</string>
-    <string name="lc_feedback_back">返回</string>
-    <string name="lc_feedback_body">遇到闪退或投屏失败，可点下方「扫码获取日志」复制到手机，也可直接用手机逐页拍照反馈。</string>
-    <string name="lc_feedback_channels">发送至 github.com/Jaqennn/LiteCast/issues 或联系原项目作者。</string>
+    <string name="hc_back">返回</string>
     <string name="lc_diag_no_records">暂无故障记录</string>
     <string name="lc_diag_no_records_with_stages">暂无故障记录 · 当前投屏日志</string>
-    <string name="lc_feedback_brand">品牌</string>
-    <string name="lc_feedback_model">型号</string>
-    <string name="lc_feedback_android">安卓版本</string>
-    <string name="lc_feedback_version">Home Cast版本</string>
-    <string name="lc_setting_feedback">反馈问题</string>
-    <string name="lc_setting_feedback_desc">查看故障记录和设备信息，扫码或拍照反馈</string>
-    <string name="lc_error_feedback_hint">投不了？回到Home Cast主页，点右上角「反馈」告诉我们</string>
     <string name="lc_rename_reset">恢复电视名称</string>
     <string name="lc_network">网络</string>
     <string name="lc_network_wifi">Wi-Fi 已连接</string>

@@ -1,4 +1,10 @@
 /*
+ * Home Cast adaptation and subsequent modifications (2026).
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Existing copyright and license notices remain applicable.
+ */
+
+/*
  * Copyright (C) 2026 小狗便利店投屏 contributors
  * Copyright (C) 2026 LiteCast contributors
  * SPDX-License-Identifier: GPL-3.0-only
@@ -123,7 +129,7 @@ public final class Dlna {
     public static String description(String uuid, String base, String friendlyName, String version) {
         StringBuilder x = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?><root xmlns=\"urn:schemas-upnp-org:device-1-0\" xmlns:dlna=\"urn:schemas-dlna-org:device-1-0\"><specVersion><major>1</major><minor>0</minor></specVersion><URLBase>")
                 .append(Xml.escape(base)).append("/</URLBase><device><deviceType>").append(DEVICE).append("</deviceType><friendlyName>")
-                .append(Xml.escape(friendlyName)).append("</friendlyName><manufacturer>LiteCast</manufacturer><manufacturerURL>https://github.com/</manufacturerURL><modelDescription>LiteCast media renderer</modelDescription><modelName>LiteCast</modelName><modelNumber>")
+                .append(Xml.escape(friendlyName)).append("</friendlyName><manufacturer>Home Cast</manufacturer><modelDescription>Home Cast media renderer</modelDescription><modelName>Home Cast</modelName><modelNumber>")
                 .append(Xml.escape(version)).append("</modelNumber><serialNumber>").append(Xml.escape(uuid)).append("</serialNumber><UDN>uuid:").append(Xml.escape(uuid))
                 .append("</UDN><dlna:X_DLNADOC>DMR-1.50</dlna:X_DLNADOC><serviceList>");
         for (String s : SERVICES) x.append("<service><serviceType>").append(type(s)).append("</serviceType><serviceId>urn:upnp-org:serviceId:").append(s).append("</serviceId><SCPDURL>/service/").append(s).append(".xml</SCPDURL><controlURL>/control/").append(s).append("</controlURL><eventSubURL>/event/").append(s).append("</eventSubURL></service>");

@@ -61,7 +61,7 @@
     <string name="lc_setting_advanced">Advanced</string>
     <string name="lc_setting_advanced_desc">Decoder, resolution, audio latency, logs</string>
     <string name="lc_setting_about">About</string>
-    <string name="lc_about_body">Version %1$s · GPL-3.0\n\nAirPlay: jqssun/android-airplay-server and UxPlay.\nDLNA: ported from 小狗便利店投屏 (puppy-store-cast).\nTV behaviour inspired by sony-airplay-tv and SonyCast-AndroidTV.\n\nNo accounts, no ads, no time limits. Casting uses your local network. Online lyrics lookups send only track information.</string>
+    <string name="lc_about_body">Version %1$s · GPL-3.0\n\nCasting uses the local network. Online lyrics lookups send only track information.</string>
 
     <string name="lc_player_preparing">Preparing video…</string>
     <string name="lc_player_live">LIVE</string>
@@ -97,20 +97,9 @@
     <string name="lc_error_unreachable">The TV cannot reach the video\'s server. Sites like YouTube must be reachable from the TV itself; screen mirroring still works.</string>
     <string name="lc_cd_previous">Previous</string>
     <string name="lc_cd_next">Next</string>
-    <string name="lc_action_feedback">Feedback</string>
-    <string name="lc_feedback_title">Feedback</string>
-    <string name="lc_feedback_back">Back</string>
-    <string name="lc_feedback_body">If Home Cast crashes or casting fails, select “Scan for logs” below to copy on your phone, or photograph each page.</string>
-    <string name="lc_feedback_channels">Send to github.com/Jaqennn/LiteCast/issues or message the original project author.</string>
+    <string name="hc_back">Back</string>
     <string name="lc_diag_no_records">No diagnostic records</string>
     <string name="lc_diag_no_records_with_stages">No fault recorded · Current casting logs</string>
-    <string name="lc_feedback_brand">Brand</string>
-    <string name="lc_feedback_model">Model</string>
-    <string name="lc_feedback_android">Android</string>
-    <string name="lc_feedback_version">Home Cast</string>
-    <string name="lc_setting_feedback">Feedback</string>
-    <string name="lc_setting_feedback_desc">View diagnostic reports and device details, scan or photograph to share</string>
-    <string name="lc_error_feedback_hint">Can\'t cast? Tell us: Home Cast home screen → Feedback</string>
     <string name="lc_rename_reset">Use TV name</string>
     <string name="lc_network">Network</string>
     <string name="lc_network_wifi">Wi-Fi connected</string>

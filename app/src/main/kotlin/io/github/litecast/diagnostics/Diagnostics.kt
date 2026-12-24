@@ -1,3 +1,9 @@
+/*
+ * Home Cast adaptation and subsequent modifications (2026).
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Existing copyright and license notices remain applicable.
+ */
+
 /* SPDX-License-Identifier: GPL-3.0-only */
 package io.github.litecast.diagnostics
 
@@ -129,7 +135,7 @@ object Diagnostics {
         @Suppress("DEPRECATION")
         val versionCode = context.packageManager.getPackageInfo(context.packageName, 0).versionCode
         return "${info.brand} / ${info.model}\n${info.android} / API ${Build.VERSION.SDK_INT}\n" +
-            "LiteCast ${info.app} ($versionCode) / ${Build.SUPPORTED_ABIS.joinToString()}\nBuild: ${Build.DISPLAY}"
+            "Home Cast ${info.app} ($versionCode) / ${Build.SUPPORTED_ABIS.joinToString()}\nBuild: ${Build.DISPLAY}"
     }
 
     fun record(code: String, at: String, error: Throwable): DiagnosticReport =

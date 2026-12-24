@@ -1,3 +1,9 @@
+/*
+ * Home Cast adaptation and subsequent modifications (2026).
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Existing copyright and license notices remain applicable.
+ */
+
 package io.github.litecast.tv
 
 import android.app.Activity
@@ -33,7 +39,8 @@ class TransferViewerActivity : Activity() {
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         setContentView(root)
         val ext = file.extension.lowercase(Locale.ROOT)
-        if (ext in setOf("jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "bmp")) {
+        if (ext in setOf("jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "bmp", "avif", "tif", "tiff") ||
+            android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)?.startsWith("image/")==true) {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(file.path, bounds)
             var sample = 1

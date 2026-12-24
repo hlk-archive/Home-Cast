@@ -172,7 +172,7 @@ internal fun MusicContent(
                 Modifier.size(width * .015f), tint = Tv.TextTertiary)
             Spacer(Modifier.width(width * .0068f))
             Text(source, style = Tv.Caption.copy(fontSize = mono.fontSize), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            PillButton(stringResource(R.string.lc_feedback_back), TvSymbols.Back, labelSize = mono.fontSize, onClick = onBack)
+            PillButton(stringResource(R.string.hc_back), TvSymbols.Back, labelSize = mono.fontSize, onClick = onBack)
             Spacer(Modifier.width(width * .0155f))
             Text(clock, style = mono)
         }

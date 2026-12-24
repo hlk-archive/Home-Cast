@@ -3,7 +3,7 @@
   <string name="lc_hub_phone">手机影视投屏</string>
   <string name="lc_hub_phone_desc">手机镜像、视频 App 投屏</string>
   <string name="lc_hub_files">文件传输助手</string>
-  <string name="lc_hub_files_desc">局域网扫码传输照片、视频、安装包</string>
+  <string name="lc_hub_files_desc">局域网扫码传输任意格式文件</string>
   <string name="lc_hub_computer">电脑投屏</string>
   <string name="lc_hub_computer_desc">Mac 屏幕镜像 · Windows 兼容状态</string>
   <string name="lc_hub_cast_name">投屏名称：%1$s</string>
@@ -12,16 +12,8 @@
   <string name="lc_hub_mac_mirror">AirPlay 屏幕镜像</string>
   <string name="lc_hub_mac_mirror_desc">Mac 控制中心 → 屏幕镜像。此开关也影响 iPhone 镜像。</string>
   <string name="lc_hub_win">Windows · Win + K</string>
-  <string name="lc_hub_win_unavailable">Fire TV 长按主页键，选择「屏幕镜像」后在电脑按 Win + K。没有此选项时，系统可能不支持接收。</string>
-  <string name="win_lan">Windows 直连 · MS-MICE 局域网接收</string>
-  <string name="win_start">尝试 Miracast 接收</string>
-  <string name="win_settings">系统显示设置</string>
-  <string name="win_old">系统未提供 Android 14 接收接口。请长按主页键查找屏幕镜像。</string>
-  <string name="win_denied">系统未授权配置无线显示，无法向 Windows 广播。请按返回键。</string>
-  <string name="win_wifi">未能启动 Wi-Fi Direct。请检查无线网络和附近设备权限。</string>
-  <string name="win_wait">请在电脑按 Win + K，选择本机并同意连接。按返回键停止。</string>
-  <string name="win_connect">正在协商视频格式…</string>
-  <string name="win_end">连接已结束或格式不支持。按返回键退出。</string>
+  <string name="lc_hub_win_unavailable">Home Cast 自行接收微软 MS-MICE 投屏。开启后在电脑按 Win + K；电视会显示当前局域网和无线发现状态。</string>
+  <string name="win_start">开启 Windows 无线投屏接收</string>
   <string name="lc_hub_service_running">接收服务运行中</string>
   <string name="lc_hub_transfer_session">文件接收开关</string>
   <string name="lc_hub_transfer_failed">无法启动局域网文件传输服务</string>
@@ -29,7 +21,7 @@
   <string name="lc_hub_starting">正在启动…</string>
   <string name="lc_hub_waiting">等待接收文件</string>
   <string name="lc_hub_scan">手机扫码，电脑访问链接</string>
-  <string name="lc_hub_transfer_help">连接同一局域网。媒体接收后打开播放，APK 打开系统安装确认页。单个文件最大 300 MB。</string>
+  <string name="lc_hub_transfer_help">单文件上限 300 MB。整批上传完成后打开支持的媒体或 APK 安装确认页；其他文件仅保存。</string>
   <string name="lc_hub_received">传输记录</string>
   <string name="lc_hub_none">暂无接收文件</string>
   <string name="lc_hub_open">打开</string>
@@ -45,4 +37,6 @@
   <string name="hc_view">画面比例</string>
   <string name="hc_rate">播放倍速</string>
   <string name="hc_controls">↑↓ 选择   ←→ 调整   确定关闭</string>
+  <string name="hc_file_saved">文件已保存。电视没有适用的打开程序。</string>
+  <string name="hc_storage_available">可用空间：%1$s</string>
 </resources>

@@ -1,14 +1,14 @@
-# Third-party notices
+# Home Cast — copyright and third-party notices
 
-LiteCast (轻投) is distributed under the GNU General Public License v3.0 (see [LICENSE](LICENSE)).
-It is a modified version of other GPL-3.0 projects and bundles third-party components that keep
-their own licenses. This file lists them; the GPL notice of this project does not replace them.
+Home Cast is distributed under the GNU General Public License v3.0 (see [LICENSE](LICENSE)). The Home Cast adaptation and subsequent modifications date to 2026.
+
+Home Cast is derived from LiteCast 0.3.7 and incorporates third-party components that retain their own copyright and licenses. The project name identifies this modified distribution and does not assert ownership of upstream code. Original source copyright notices remain in their respective files.
 
 ## Projects this work is based on
 
 | Project | Used for | License |
 |---|---|---|
-| [jqssun/android-airplay-server](https://github.com/jqssun/android-airplay-server) (commit `a46cca0`) | The AirPlay receiver: service, JNI bridge, audio/video pipeline, advanced settings screen. This repository continues its git history. | GPL-3.0 |
+| [jqssun/android-airplay-server](https://github.com/jqssun/android-airplay-server) (commit `a46cca0`) | The AirPlay receiver: service, JNI bridge, audio/video pipeline, advanced settings screen. The upstream project derives from this revision. | GPL-3.0 |
 | [小狗便利店投屏 / puppy-store-cast](https://github.com/leiz56638111-create/puppy-store-cast) | DLNA renderer: `Dlna`, `Xml`, `HttpServer`, `SsdpServer`, `MediaProbe` in `app/src/main/java/io/github/litecast/dlna/` were ported from it and modified | GPL-3.0-only |
 | [Reasno/sony-airplay-tv](https://github.com/Reasno/sony-airplay-tv) | Ideas for always-on receiving on Sony TVs (sticky service, boot start) | GPL-3.0 |
 | [Xecxes/SonyCast-AndroidTV](https://github.com/Xecxes/SonyCast-AndroidTV) | Reference for the TV experience | GPL-3.0 |
@@ -16,10 +16,9 @@ their own licenses. This file lists them; the GPL notice of this project does no
 ### Modifications
 
 Files taken from jqssun/android-airplay-server were modified by LiteCast contributors in 2026.
-Every change is marked with a `LiteCast:` comment; `git log a46cca0..` shows the full history of
-modifications. Ported files from puppy-store-cast carry a header naming their origin.
+Upstream changes are marked with `LiteCast:` comments. Home Cast modifications are identified separately. Ported files from puppy-store-cast carry a header naming their origin.
 
-## Native components (built from source, `app/src/main/cpp/third_party`)
+## Native components (this build packages prebuilt upstream ARM libraries)
 
 | Component | Version | License |
 |---|---|---|
@@ -55,5 +54,5 @@ install guide written for AI agents, follow [Aerial](https://github.com/pengchuj
 ## Trademarks
 
 AirPlay is a trademark of Apple Inc. DLNA and UPnP are named only to describe interoperable
-protocols. LiteCast is not affiliated with Apple, Sony, 乐播 (Lebo), 当贝 or any app mentioned in
+protocols. Home Cast is not affiliated with Apple, Sony, 乐播 (Lebo), 当贝 or any app mentioned in
 the documentation.

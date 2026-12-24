@@ -1,4 +1,10 @@
 /*
+ * Home Cast adaptation and subsequent modifications (2026).
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Existing copyright and license notices remain applicable.
+ */
+
+/*
  * Copyright (C) 2026 LiteCast contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -338,7 +344,7 @@ internal class LogShareServer private constructor(
             // Only the address shown on the TV should serve the report on a multi-homed device.
             val ss = ServerSocket(0, 50, InetAddress.getByName(hostIp)).apply { reuseAddress = true }
             val url = "http://$hostIp:${ss.localPort}/log/$token"
-            return LogShareServer(ss, url, token, html, text, "LiteCast-$stamp.txt")
+            return LogShareServer(ss, url, token, html, text, "Home-Cast-$stamp.txt")
         }
 
         internal fun generateToken(): String {
@@ -375,7 +381,7 @@ internal class LogShareServer private constructor(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>轻投 LiteCast · 诊断日志</title>
+<title>Home Cast · 诊断日志</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0e1319;color:#eff4f8;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
@@ -405,7 +411,7 @@ textarea{display:block;width:100%;height:24em;resize:vertical;padding:12px;margi
 </head>
 <body>
 <main>
-  <h1><span>轻投 LiteCast</span>诊断日志</h1>
+  <h1><span>Home Cast</span>诊断日志</h1>
   <div id="overview"></div>
   <button id="copyBtn" class="action" type="button">复制精简日志（${report.compactText.length} 字）</button>
   <p id="status" class="status" role="status">长按下方文本框可复制精简日志</p>

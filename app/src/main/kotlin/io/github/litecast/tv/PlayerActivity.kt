@@ -1,4 +1,10 @@
 /*
+ * Home Cast adaptation and subsequent modifications (2026).
+ * SPDX-License-Identifier: GPL-3.0-only
+ * Existing copyright and license notices remain applicable.
+ */
+
+/*
  * Copyright (C) 2026 LiteCast contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -932,7 +938,6 @@ internal fun ErrorCard(message: String, fatal: Boolean = false) {
             CircularProgressIndicator(color = Tv.Warning, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
         }
         Text(message, style = Tv.Body.copy(color = Tv.TextPrimary))
-        if (fatal) Text(stringResource(R.string.lc_error_feedback_hint), style = Tv.Caption)
     }
 }
 
