@@ -218,7 +218,7 @@ class AirPlayVideoPlayer(private val context: Context) {
         )
         val p = builder.build()
         player = p
-        _resetTrackSelectionParameters(p)
+        p.trackSelectionParameters = maximumVideoQuality(withResetTrackSelections(p.trackSelectionParameters))
         p.addListener(events)
         p.addAnalyticsListener(events)
         pendingSurface?.takeIf { it.isValid }?.let {
@@ -531,6 +531,7 @@ class AirPlayVideoPlayer(private val context: Context) {
                 subtitleTracks = subtitleItems,
                 subtitlesDisabled = subtitlesDisabled,
                 audioOnly = isAudioOnly(tracks),
+                videoSelected = tracks.isTypeSelected(C.TRACK_TYPE_VIDEO),
             )
         )
     }

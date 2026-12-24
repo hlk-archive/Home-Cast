@@ -4,11 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.text.format.DateFormat
-import androidx.core.graphics.scale
 import androidx.core.os.ConfigurationCompat
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,23 +51,29 @@ import io.github.litecast.lyrics.LyricsRepository
 import io.github.litecast.lyrics.ONLINE_LYRICS_PREF
 import io.github.litecast.lyrics.TrackQuery
 import io.github.litecast.lyrics.prefersSimplifiedLyrics
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import java.util.Locale
 
+private data class MusicDisplaySnapshot(val track: TrackInfo, val position: Long, val duration: Long, val playing: Boolean)
+private class MusicDisplayHistory(var latest: MusicDisplaySnapshot)
+
 @Composable
-internal fun AirPlayMusic(svc: AirPlayService, onBack: () -> Unit) {
+internal fun AirPlayMusic(svc: AirPlayService, holdPrevious: Boolean = false, onBack: () -> Unit) {
     val track = svc.trackInfo.collectOr(TrackInfo())
     val duration = svc.durationMs.collectOr(0L)
     val playing = svc.playing.collectOr(true)
     val position by produceState(svc.currentPositionMs(), svc) {
-        while (true) { value = svc.currentPositionMs(); delay(200) }
+        while (true) { value = svc.currentPositionMs(); delay(250) }
     }
+    val observed = MusicDisplaySnapshot(track, position, duration, playing)
+    // Retention is not observable Compose state: a progress tick needs only one redraw.
+    val history = remember(svc) { MusicDisplayHistory(observed) }
+    SideEffect { if (!holdPrevious) history.latest = observed }
+    val visible = if (holdPrevious) history.latest else observed
     val prefs = LocalContext.current.getSharedPreferences(Prefs.NAME, Context.MODE_PRIVATE)
     val name by remember(prefs) { prefs.observe { this[Prefs.SERVER_NAME] } }.collectAsState(prefs[Prefs.SERVER_NAME])
     BackHandler(onBack = onBack)
-    MusicWithLyrics(track, position, duration, playing, stringResource(R.string.lc_player_music, name), false, onBack)
+    MusicWithLyrics(visible.track, visible.position, visible.duration, visible.playing, stringResource(R.string.lc_player_music, name), false, onBack)
 }
 
 @Composable
@@ -93,9 +96,13 @@ internal fun DlnaMusic(svc: AirPlayService, title: String, info: VideoPlaybackIn
     val bytes = embeddedArt?.artworkData
     val artUri = credit(credits?.albumArtUri, embeddedArt?.artworkUri?.toString())
     val artwork = remember { DlnaArtwork(Diagnostics::appendDlna) }
-    val cover by key(snapshot, trackTitle, artUri, bytes) {
+    // DIDL descriptions and byte arrays can be new objects with identical content.
+    // Key the request by actual artwork identity rather than every metadata event.
+    val mediaUri = snapshot?.mediaUri.orEmpty()
+    val artBytes = remember(bytes) { bytes?.let(::ArtworkContentKey) }
+    val cover by key(svc.dlnaLoadId, mediaUri, trackTitle, artUri, artBytes, embeddedTrack) {
         produceState<Bitmap?>(null) {
-            if (snapshot != null) value = artwork.load(artUri, snapshot.mediaUri, bytes, preferEmbedded = embeddedTrack)
+            if (mediaUri.isNotEmpty()) value = artwork.load(artUri, mediaUri, bytes, preferEmbedded = embeddedTrack)
         }
     }
     val track = TrackInfo(
@@ -123,8 +130,16 @@ private fun MusicWithLyrics(track: TrackInfo, position: Long, duration: Long, pl
         val repository = LyricsRepository.get(context)
         LyricsController(scope, enabled) { query -> repository.lookup(query, simplify, enabled) }
     }
-    val query = remember(track.title, track.artist, track.album, duration, creditsReady) {
-        if (creditsReady) TrackQuery.from(track.title, track.artist, track.album, duration) else null
+    // Duration updates often differ by a few milliseconds (sender clock/rounding).
+    // Keep one positive duration per track; do not clear and refetch lyrics on each tick.
+    var lyricDuration by remember(track.title, track.artist, track.album, creditsReady) {
+        mutableLongStateOf(duration.coerceAtLeast(0))
+    }
+    LaunchedEffect(duration, track.title, track.artist, track.album, creditsReady) {
+        if (lyricDuration == 0L && duration > 0) lyricDuration = duration
+    }
+    val query = remember(track.title, track.artist, track.album, lyricDuration, creditsReady) {
+        if (creditsReady) TrackQuery.from(track.title, track.artist, track.album, lyricDuration) else null
     }
     DisposableEffect(controller, query) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
@@ -148,12 +163,8 @@ internal fun MusicContent(
     source: String, dlna: Boolean = false, lines: List<LyricLine> = emptyList(), onBack: () -> Unit = {},
 ) {
     val art = track.coverArt
-    val brightness by animateFloatAsState(if (playing) 1f else .9f, tween(120), label = "musicBrightness")
-    val tint by key(art) {
-        produceState(Color.Transparent) {
-            if (art != null) value = withContext(Dispatchers.Default) { coverTint(art) }
-        }
-    }
+    // Fixed background and brightness: no album tint resets and no animated
+    // full-screen alpha changes during audio pause/buffer events.
     val clock by produceState("") {
         while (true) {
             val now = System.currentTimeMillis()
@@ -161,7 +172,7 @@ internal fun MusicContent(
             delay(60_000L - now % 60_000L)
         }
     }
-    BoxWithConstraints(Modifier.fillMaxSize().graphite(tint)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Tv.Background)) {
         val width = maxWidth
         val height = maxHeight
         val hasLyrics = lines.isNotEmpty()
@@ -181,13 +192,13 @@ internal fun MusicContent(
             verticalAlignment = Alignment.CenterVertically) {
             if (hasLyrics) {
                 Column(Modifier.width(width * (.88f * .42f))) {
-                    Sleeve(art, minOf(width * .246f, height * .49f), brightness)
+                    Sleeve(art, minOf(width * .246f, height * .49f))
                     Spacer(Modifier.height(width * .0123f))
                     TrackCredits(track, width, compact = true)
                 }
-                LyricViewport(lines, position, brightness, width, Modifier.weight(1f).height(minOf(width * .273f, height * .60f)))
+                LyricViewport(lines, position, width, Modifier.weight(1f).height(minOf(width * .273f, height * .60f)))
             } else {
-                Sleeve(art, minOf(width * .306f, height * .59f), brightness)
+                Sleeve(art, minOf(width * .306f, height * .59f))
                 Spacer(Modifier.weight(1f))
                 Box(Modifier.width(width * .332f)) { TrackCredits(track, width, compact = false) }
             }
@@ -230,14 +241,13 @@ private fun TrackCredits(track: TrackInfo, width: Dp, compact: Boolean) {
 }
 
 @Composable
-private fun Sleeve(art: Bitmap?, side: Dp, brightness: Float) {
+private fun Sleeve(art: Bitmap?, side: Dp) {
     val shape = RoundedCornerShape(side * .045f)
     Box(Modifier.size(side).shadow(12.dp, shape).clip(shape).background(Tv.Surface)
         .border(1.dp, Color.White.copy(alpha = .07f), shape)) {
-        if (art != null) Image(art.asImageBitmap(), stringResource(R.string.lc_music_art),
+        if (art != null) Image(remember(art) { art.asImageBitmap() }, stringResource(R.string.lc_music_art),
             Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else RecordSleeve()
-        if (brightness < 1f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 1f - brightness)))
     }
 }
 
@@ -261,29 +271,3 @@ private fun RecordSleeve() {
         }
     })
 }
-
-/** A 16×16 sample quantized into 512 RGB buckets. No large copy of the session artwork. */
-private fun coverTint(art: Bitmap): Color = runCatching {
-    val sample = art.scale(16, 16)
-    try {
-        val counts = IntArray(512)
-        val pixels = IntArray(256)
-        sample.getPixels(pixels, 0, 16, 0, 0, 16, 16)
-        fun bucket(pixel: Int) = ((pixel ushr 15) and 448) or ((pixel ushr 10) and 56) or ((pixel ushr 5) and 7)
-        for (pixel in pixels) if (pixel ushr 24 >= 128) counts[bucket(pixel)]++
-        val winner = counts.indices.maxByOrNull { counts[it] } ?: return@runCatching Color.Transparent
-        val n = counts[winner]
-        if (n == 0) return@runCatching Color.Transparent
-        var red = 0
-        var green = 0
-        var blue = 0
-        for (pixel in pixels) if (pixel ushr 24 >= 128 && bucket(pixel) == winner) {
-            red += pixel ushr 16 and 255
-            green += pixel ushr 8 and 255
-            blue += pixel and 255
-        }
-        Color(red / n, green / n, blue / n)
-    } finally {
-        if (sample !== art) sample.recycle()
-    }
-}.getOrDefault(Color.Transparent)

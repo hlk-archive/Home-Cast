@@ -94,6 +94,27 @@ class AirPlayVideoPlayerSessionTest {
     }
 
     @Test
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    fun maximumVideoQualityClearsViewportAndBitrateCaps() {
+        val constrained = androidx.media3.common.TrackSelectionParameters.DEFAULT.buildUpon()
+            .setMaxVideoSize(1280, 720)
+            .setViewportSize(1280, 720, true)
+            .setMaxVideoBitrate(2_000_000)
+            .setMaxVideoFrameRate(30)
+            .setForceLowestBitrate(true)
+            .build()
+        val quality = maximumVideoQuality(constrained)
+        assertEquals(Int.MAX_VALUE, quality.maxVideoWidth)
+        assertEquals(Int.MAX_VALUE, quality.maxVideoHeight)
+        assertEquals(Int.MAX_VALUE, quality.maxVideoBitrate)
+        assertEquals(Int.MAX_VALUE, quality.maxVideoFrameRate)
+        assertEquals(Int.MAX_VALUE, quality.viewportWidth)
+        assertEquals(Int.MAX_VALUE, quality.viewportHeight)
+        assertTrue(quality.forceHighestSupportedBitrate)
+        assertFalse(quality.forceLowestBitrate)
+    }
+
+    @Test
     fun maxFpsPrefBoundsPreventUint8Overflow() {
         assertTrue(Prefs.MAX_FPS.valid(1))
         assertTrue(Prefs.MAX_FPS.valid(60))

@@ -227,6 +227,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
     internal val dlnaDescriptions get() = dlnaRenderer?.description
     internal val dlnaLoadId get() = _dlnaLoadId
     internal val dlnaLoadTitle get() = _dlnaTitle
+    internal val dlnaLoadMime get() = _dlnaMime
 
     private val _videoTracks = MutableStateFlow(VideoTracksState())
     val videoTracks = _videoTracks.asStateFlow()
@@ -2161,8 +2162,15 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
     }
 
     override fun onCoverArt(data: ByteArray) {
+        // Some senders repeat exactly the same image on every progress update.
+        // Ignore it before decoding, and recheck on main to cover concurrent callbacks.
+        if (_coverArtBytes?.contentEquals(data) == true) return
         val bmp = BitmapFactory.decodeByteArray(data, 0, data.size) ?: return
         _postSender {
+            if (_coverArtBytes?.contentEquals(data) == true) {
+                bmp.recycle()
+                return@_postSender
+            }
             _coverArtBytes = data
             _trackInfo.value = _trackInfo.value.copy(coverArt = bmp)
             _updateMediaMetadata()

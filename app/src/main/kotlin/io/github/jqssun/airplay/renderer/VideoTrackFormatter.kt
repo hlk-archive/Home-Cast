@@ -17,6 +17,7 @@ data class VideoTracksState(
     val subtitleTracks: List<MediaTrackItem> = emptyList(),
     val subtitlesDisabled: Boolean = false,
     val audioOnly: Boolean = false,
+    val videoSelected: Boolean = false,
 ) {
     val hasSelectableMenu: Boolean
         get() = audioTracks.size > 1 || subtitleTracks.isNotEmpty()

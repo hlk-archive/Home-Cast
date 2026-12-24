@@ -65,7 +65,7 @@ The sender decides the quality: DLNA only hands the TV a URL (Bilibili gives thi
 
 [Download Home-Cast.apk](https://github.com/hlk-archive/Home-Cast/releases/latest/download/Home-Cast.apk) — the file to install on the TV. On the [release page](https://github.com/hlk-archive/Home-Cast/releases/latest) it is the APK under Assets; the "Source code" entries are the source, not the app.
 
-1.9.5 APK SHA-256: `c064dfa9b4cc625b0b620762326e3cc1a4691cadc05e5178adbfed6f08a42458`.
+1.9.6 APK SHA-256: `f89cf1e0076ff055a7f4dc736c16ed07a79a0551b24aadea75c9de3c14a272ca`.
 
 ## Install
 
