@@ -69,14 +69,6 @@ The sender decides the quality: DLNA only hands the TV a URL (Bilibili gives thi
 
 ## Install
 
-### USB drive (easiest)
-
-No computer, developer mode or coding required.
-
-1. Copy Home-Cast.apk to a USB drive and plug it into the TV.
-2. Open it with the TV's file manager (sometimes called Media Center, Local Play or My Files). If the TV refuses unknown-source apps, allow that file manager in Settings → Device Preferences → Security & restrictions → Unknown sources (the path differs by brand).
-3. Install from the manager; the app appears in the TV app list as Home Cast.
-
 ### adb
 
 Enable ADB debugging on the TV first (Sony / Hisense Android TV: Settings → Device Preferences → About → tap Build number 7 times, then enable USB debugging in Developer options; Xiaomi / Redmi: Settings → About → tap Product model; TCL / Thunderbird: Settings → About → tap Up, Down, Left, Right on the remote to open the hidden menu).
