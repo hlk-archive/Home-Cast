@@ -37,22 +37,6 @@ No account, no ads, no time limit. Casting stays on your home network; Home Cast
 - **Rename the casting device**: tap Rename on the home screen to change the name shown in phone / computer cast lists (default HomeTV).
 - **Background standby**: starts at boot, waits quietly in the background, pops up when a cast arrives and closes itself when it ends; it coexists with built-in or other casting apps.
 
-## What can be cast
-
-| From | How | Works |
-|---|---|---|
-| iPhone / iPad / Mac screen mirroring | Control Center → Screen Mirroring → select this device | ✅ Picture and sound together |
-| AirPlay video | AirPlay button in Photos, Safari and AirPlay apps | ✅ The TV streams it; the phone can sleep |
-| AirPlay music | AirPlay icon in Apple Music and other music apps | ✅ Cover, title and progress |
-| Video app casting (DLNA) | Bilibili, iQiyi, Tencent Video, Youku, Mango TV, live apps and more: tap the cast / TV button while playing | ✅ Mostly, on Android and iOS |
-| Computer: Mac screen mirroring | Mac Control Center → Screen Mirroring → select this device | ✅ AirPlay receiver |
-| Computer: Windows · Win + K | Press Win + K on the PC, select this device and pair | ⚠️ Compatibility receiver; limited by the TV / PC wireless-display interfaces |
-| DRM-protected content: Netflix, Disney+, the Apple TV app | Black even in mirroring | ❌ Certified receivers only |
-| Proprietary protocols: Lebo cloud cast, Huawei Cast+, Xiaomi Miaobo, Google Cast (Chromecast) | — | ❌ Closed protocols |
-| Android phone system "wireless display" (Miracast) | Quick-settings cast toggle | ❌ Needs system-level access |
-
-The sender decides the quality: DLNA only hands the TV a URL (Bilibili gives third-party receivers 720p at most, Douyin 1080p).
-
 ## Supported devices
 
 - **System**: Android 5.0 or later. Android TV / Google TV, Android-based TVs from any brand, boxes and projectors.
