@@ -65,7 +65,7 @@ The sender decides the quality: DLNA only hands the TV a URL (Bilibili gives thi
 
 [Download Home-Cast.apk](https://github.com/hlk-archive/Home-Cast/releases/latest/download/Home-Cast.apk) — the file to install on the TV. On the [release page](https://github.com/hlk-archive/Home-Cast/releases/latest) it is the APK under Assets; the "Source code" entries are the source, not the app.
 
-1.9.6 APK SHA-256: `f89cf1e0076ff055a7f4dc736c16ed07a79a0551b24aadea75c9de3c14a272ca`.
+1.9.13 APK SHA-256: `983fcfbc3e696a295169d1747479f3592b814ae3b0203089f3724ae2e1c537f0`.
 
 ## Install
 
@@ -144,3 +144,4 @@ Built on top of open-source projects:
 Third-party copyrights and notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 [GPL-3.0](LICENSE). Not affiliated with Apple, Sony, Lebo or Dangbei. AirPlay is a trademark of Apple Inc.
+

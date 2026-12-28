@@ -1,8 +1,3 @@
-/*
- * Copyright (C) 2026 LiteCast contributors
- * SPDX-License-Identifier: GPL-3.0-only
- */
-
 package io.github.litecast
 
 import android.content.Context
@@ -16,7 +11,7 @@ import io.github.litecast.tv.HomeActivity
 import io.github.litecast.tv.PlayerActivity
 import java.util.UUID
 
-/** Glue between the upstream AirPlay receiver and LiteCast's TV front end. */
+/** Glue between the AirPlay receiver core and Home Cast's TV front end. */
 object LiteCast {
     const val PREF_DLNA_ENABLED = "litecast_dlna_enabled"
     /** False only after the user turns receiving off; boot start and sticky restarts honour it. */

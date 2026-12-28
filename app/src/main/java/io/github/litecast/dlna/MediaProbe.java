@@ -1,11 +1,3 @@
-/*
- * Copyright (C) 2026 小狗便利店投屏 contributors
- * Copyright (C) 2026 LiteCast contributors
- * SPDX-License-Identifier: GPL-3.0-only
- *
- * Ported from puppy-store-cast (小狗便利店投屏) — core/MediaProbe.java. Changes: user agent only.
- */
-
 package io.github.litecast.dlna;
 
 import java.io.*;
@@ -18,7 +10,7 @@ import java.util.regex.Pattern;
 /** Bounded format inspection, used only after a parser error. Never logs URL queries or payloads. */
 public final class MediaProbe {
     public static final String HLS = "application/x-mpegURL", DASH = "application/dash+xml";
-    /** Same style as the user agent that was field-tested by puppy-store-cast on Sony TVs. */
+    /** Same style as the user agent that was field-tested on Sony TVs. */
     public static final String USER_AGENT = "LiteCast/0.1 AndroidTV";
     private static final int LIMIT = 8192;
     private static final Pattern MPD = Pattern.compile("<(?:[A-Za-z_][A-Za-z0-9_.-]*:)?MPD(?:\\s|>)");

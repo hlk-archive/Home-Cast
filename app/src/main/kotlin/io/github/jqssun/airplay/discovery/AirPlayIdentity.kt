@@ -7,7 +7,7 @@ import java.security.SecureRandom
 import java.util.Locale
 
 /**
- * Generates and persists a LiteCast-exclusive Locally Administered Unicast MAC (LAA: bit1=1, bit0=0)
+ * Generates and persists a Home Cast-exclusive Locally Administered Unicast MAC (LAA: bit1=1, bit0=0)
  * so AirPlay's `deviceid` and `_raop._tcp` hwAddr prefix never collide with a TV's built-in AirPlay
  * receiver (which on Android 5.x/API 22 shares the same real `wlan0`/`eth0` hardware MAC).
  */

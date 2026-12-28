@@ -1,7 +1,6 @@
 /*
- * Home Cast adaptation and subsequent modifications (2026).
+ * Home Cast (2026).
  * SPDX-License-Identifier: GPL-3.0-only
- * Existing copyright and license notices remain applicable.
  */
 package io.github.litecast.tv
 
@@ -221,7 +220,6 @@ internal class WindowsCast:Activity() {
         val source=ProgressiveMediaSource.Factory({data},DefaultExtractorsFactory().setTsExtractorMode(TsExtractor.MODE_SINGLE_PMT))
             .createMediaSource(MediaItem.fromUri("wfd://local/stream.ts"))
         player=ExoPlayer.Builder(this).build().also { p ->
-            p.trackSelectionParameters=io.github.jqssun.airplay.renderer.maximumVideoQuality(p.trackSelectionParameters)
             p.addListener(object:Player.Listener {
                 override fun onRenderedFirstFrame(){ videoVisible=true;label.visibility=View.GONE }
                 override fun onPlayerError(error:PlaybackException){runCatching { wfd?.close() }}

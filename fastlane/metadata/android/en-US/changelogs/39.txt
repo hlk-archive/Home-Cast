@@ -1,0 +1,1 @@
+Photo-based theme with a near-black base and red neon light streaks; icons and progress bar recoloured to match. Music casting now puts artist / album under the sleeve and the song name or sender lyrics on the right. Fixes full-screen flicker during music casting. Upgrading from 1.9.6 or older requires uninstalling the old build first.

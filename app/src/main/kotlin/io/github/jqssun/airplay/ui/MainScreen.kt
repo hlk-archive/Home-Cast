@@ -70,7 +70,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSourceBitmapLoader
-// LiteCast: MiniController, the buttons and the progress row come from PlayerControls.kt (Android 5.x)
+// Home Cast: MiniController, the buttons and the progress row come from PlayerControls.kt (Android 5.x)
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay

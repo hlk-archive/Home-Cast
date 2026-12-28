@@ -65,7 +65,7 @@ Home Cast 把安卓电视、电视盒子或投影仪变成一台投屏接收端�
 
 最简单：点 [下载 Home-Cast.apk](https://github.com/hlk-archive/Home-Cast/releases/latest/download/Home-Cast.apk)，这就是要装到电视上的文件。也可以打开 [发布页](https://github.com/hlk-archive/Home-Cast/releases/latest)，在版本说明下方的 Assets 里取 APK；「Source code」是源代码，不用下载。
 
-1.9.6 安装包 SHA-256：`f89cf1e0076ff055a7f4dc736c16ed07a79a0551b24aadea75c9de3c14a272ca`。
+1.9.13 安装包 SHA-256：`983fcfbc3e696a295169d1747479f3592b814ae3b0203089f3724ae2e1c537f0`。
 
 ## 安装
 
@@ -151,3 +151,4 @@ cd Home-Cast
 完整组件版权与许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 [GPL-3.0](LICENSE)。本项目与 Apple、索尼、乐播、当贝等公司没有任何关系。AirPlay 是 Apple Inc. 的商标；DLNA、UPnP 在这里只用于说明互通的协议。
+

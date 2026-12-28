@@ -1,11 +1,5 @@
 /*
- * Home Cast adaptation and subsequent modifications (2026).
- * SPDX-License-Identifier: GPL-3.0-only
- * Existing copyright and license notices remain applicable.
- */
-
-/*
- * Copyright (C) 2026 LiteCast contributors
+ * Home Cast (2026).
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -328,7 +322,8 @@ internal fun HomeContent(
         !ui.canPopUp -> Notice.POPUP
         else -> null
     }
-    BoxWithConstraints(Modifier.fillMaxSize().graphite(standby = true)) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        TechBackdrop(standby = true)
         val width = maxWidth
         val height = maxHeight
         val toolSize = (width.value * .014f).sp
@@ -436,8 +431,7 @@ private fun NoticeBar(
 ) {
     val shape = RoundedCornerShape(12.dp)
     Column(Modifier.fillMaxWidth()
-        .background(Tv.WarningSoft, shape)
-        .border(1.dp, Tv.Warning.copy(alpha = .28f), shape)
+        .glass(shape, strong = true, tint = Tv.Warning)
         .padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = Tv.Warning, modifier = Modifier.size(22.dp))
@@ -684,11 +678,11 @@ internal fun SettingsContent(
     val off = stringResource(R.string.lc_off)
     fun flag(value: Boolean) = if (value) on else off
 
-    BoxWithConstraints(Modifier.fillMaxSize().graphite(), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        TechBackdrop()
         val shape = RoundedCornerShape(20.dp)
         Column(Modifier.width(maxWidth * .70f).height(maxHeight * .90f)
-            .background(Tv.Surface, shape)
-            .border(1.dp, Tv.Stroke, shape)
+            .glass(shape, strong = true)
             .padding(horizontal = 26.dp, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.lc_settings_title), style = Tv.Title, modifier = Modifier.weight(1f))
@@ -708,11 +702,6 @@ internal fun SettingsContent(
                 SettingRow(stringResource(R.string.lc_setting_receiver), stringResource(R.string.lc_setting_receiver_desc),
                     flag(ui.receiverOn), ui.receiverOn, Modifier.focusRequester(first), onToggleReceiver)
                 SettingRow(stringResource(R.string.lc_setting_dlna), stringResource(R.string.lc_setting_dlna_desc), flag(ui.dlna), ui.dlna, onClick = onToggleDlna)
-                SettingRow(stringResource(R.string.lc_setting_online_lyrics), stringResource(R.string.lc_setting_online_lyrics_desc),
-                    flag(ui.onlineLyrics), ui.onlineLyrics, modifier = Modifier.semantics {
-                        role = Role.Switch
-                        toggleableState = ToggleableState(ui.onlineLyrics)
-                    }, onClick = onToggleLyrics)
                 SettingRow(stringResource(R.string.lc_setting_boot), stringResource(R.string.lc_setting_boot_desc), flag(ui.boot), ui.boot, onClick = onToggleBoot)
                 val keepAliveOn = ui.keepAliveMinutes > 0
                 SettingRow(
@@ -748,8 +737,7 @@ internal fun SettingsContent(
 @Composable
 private fun SettingsFact(label: String, value: String, modifier: Modifier, mono: Boolean = false) {
     val shape = RoundedCornerShape(12.dp)
-    Column(modifier.background(Tv.Background.copy(alpha = .45f), shape)
-        .border(1.dp, Tv.Stroke, shape).padding(horizontal = 12.dp, vertical = 10.dp)) {
+    Column(modifier.glass(shape, strong = true).padding(horizontal = 12.dp, vertical = 10.dp)) {
         Text(label, style = Tv.Caption.copy(color = Tv.Brand))
         Spacer(Modifier.height(4.dp))
         Text(value, style = Tv.Body.copy(color = Tv.TextPrimary, fontFamily = if (mono) FontFamily.Monospace else null),

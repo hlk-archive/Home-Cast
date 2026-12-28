@@ -202,4 +202,9 @@
     <string name="debug_audio_decode">Decode: %1$s</string>
     <string name="debug_clients">Senders: %1$d</string>
     <string name="lc_mirror_retry_failed">The TV video decoder is busy. Please disconnect and reconnect screen mirroring.</string>
+    <string name="hc_lyrics_matching">Looking for lyrics…</string>
+    <string name="hc_lyrics_off">Online lyrics are off</string>
+    <string name="hc_lyrics_off_hint">Turn on “Online lyrics” in Settings to fetch them.</string>
+    <string name="hc_lyrics_none">No lyrics came with this cast</string>
+    <string name="hc_lyrics_none_hint">Home Cast shows the lyrics a sender ships with the cast. Most music apps only send title, artist and artwork, so no lyrics can be shown for them.</string>
 </resources>

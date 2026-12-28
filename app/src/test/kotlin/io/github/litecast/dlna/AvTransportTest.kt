@@ -1,8 +1,3 @@
-/*
- * Copyright (C) 2026 LiteCast contributors
- * SPDX-License-Identifier: GPL-3.0-only
- */
-
 package io.github.litecast.dlna
 
 import org.junit.Assert.assertEquals

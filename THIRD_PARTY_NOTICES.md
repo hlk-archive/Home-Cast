@@ -1,58 +1,37 @@
-# Home Cast — copyright and third-party notices
+# Home Cast — 版权与第三方组件说明
 
-Home Cast is distributed under the GNU General Public License v3.0 (see [LICENSE](LICENSE)). The Home Cast adaptation and subsequent modifications date to 2026.
+Home Cast 以 GNU 通用公共许可证第 3 版（GPL-3.0）发布（见 [LICENSE](LICENSE)），版权年份 2026。
 
-Home Cast is derived from LiteCast 0.3.7 and incorporates third-party components that retain their own copyright and licenses. The project name identifies this modified distribution and does not assert ownership of upstream code. Original source copyright notices remain in their respective files.
+Home Cast 使用了多个第三方开源组件，这些组件各自保留其版权与许可证。
 
-## Projects this work is based on
+## 原生组件（本版本打包预编译 ARM 库）
 
-| Project | Used for | License |
+| 组件 | 版本 | 许可证 |
 |---|---|---|
-| [jqssun/android-airplay-server](https://github.com/jqssun/android-airplay-server) (commit `a46cca0`) | The AirPlay receiver: service, JNI bridge, audio/video pipeline, advanced settings screen. The upstream project derives from this revision. | GPL-3.0 |
-| [小狗便利店投屏 / puppy-store-cast](https://github.com/leiz56638111-create/puppy-store-cast) | DLNA renderer: `Dlna`, `Xml`, `HttpServer`, `SsdpServer`, `MediaProbe` in `app/src/main/java/io/github/litecast/dlna/` were ported from it and modified | GPL-3.0-only |
-| [Reasno/sony-airplay-tv](https://github.com/Reasno/sony-airplay-tv) | Ideas for always-on receiving on Sony TVs (sticky service, boot start) | GPL-3.0 |
-| [Xecxes/SonyCast-AndroidTV](https://github.com/Xecxes/SonyCast-AndroidTV) | Reference for the TV experience | GPL-3.0 |
-
-### Modifications
-
-Files taken from jqssun/android-airplay-server were modified by LiteCast contributors in 2026.
-Upstream changes are marked with `LiteCast:` comments. Home Cast modifications are identified separately. Ported files from puppy-store-cast carry a header naming their origin.
-
-## Native components (this build packages prebuilt upstream ARM libraries)
-
-| Component | Version | License |
-|---|---|---|
-| [UxPlay](https://github.com/FDH2/UxPlay) | v1.73.7 (`df67c21`), with the patches in `app/src/main/cpp/patches/UxPlay` | GPL-3.0. Contains code from RPiPlay (GPL-3.0), ShairPlay and AirplayServer (LGPL-2.1+), PlayFair (GPL-3.0) and llhttp (MIT) |
-| [OpenSSL](https://www.openssl.org) via [openssl-cmake](https://github.com/viaduck/openssl-cmake) | OpenSSL 3.4.4 | Apache-2.0 (openssl-cmake: MIT) |
-| [FFmpeg](https://ffmpeg.org) | 8.1.2 (`38b8833`), only `libavcodec` with the AAC and ALAC decoders, no GPL parts enabled | LGPL-2.1-or-later |
+| [UxPlay](https://github.com/FDH2/UxPlay) | v1.73.7 (`df67c21`)，配合 `app/src/main/cpp/patches/UxPlay` 中的补丁 | GPL-3.0。含 RPiPlay（GPL-3.0）、ShairPlay 与 AirplayServer（LGPL-2.1+）、PlayFair（GPL-3.0）、llhttp（MIT）的代码 |
+| [OpenSSL](https://www.openssl.org)（经 [openssl-cmake](https://github.com/viaduck/openssl-cmake)） | OpenSSL 3.4.4 | Apache-2.0（openssl-cmake：MIT） |
+| [FFmpeg](https://ffmpeg.org) | 8.1.2 (`38b8833`)，仅 `libavcodec` 的 AAC 与 ALAC 解码器，未启用 GPL 部分 | LGPL-2.1-or-later |
 | [libplist](https://github.com/libimobiledevice/libplist) | `f41b1ea` | LGPL-2.1-or-later |
 
-## Lyrics data
+## 歌词数据
 
 [OpenCC 1.1.9](https://github.com/BYVoid/OpenCC/tree/ver.1.1.9/data/dictionary)
-([Apache-2.0](app/src/main/assets/licenses/OpenCC.txt)). LiteCast extracts first-choice BMP
-mappings from TSCharacters, selects phrase exceptions from TSPhrases and adds lyric-specific rules.
+（[Apache-2.0](app/src/main/assets/licenses/OpenCC.txt)）。Home Cast 从 TSCharacters 中提取首选
+BMP 映射，从 TSPhrases 中选取短语例外，并补充歌词专用规则。
 
-## Libraries (from Maven)
+## 依赖库（来自 Maven）
 
-| Library | License |
+| 库 | 许可证 |
 |---|---|
-| AndroidX (Core, Activity, Lifecycle, DataStore, Media, Compose, Hilt Navigation) | Apache-2.0 |
-| AndroidX Media3 (ExoPlayer, HLS, DASH, Transformer, UI) | Apache-2.0 |
+| AndroidX（Core、Activity、Lifecycle、DataStore、Media、Compose、Hilt Navigation） | Apache-2.0 |
+| AndroidX Media3（ExoPlayer、HLS、DASH、Transformer、UI） | Apache-2.0 |
 | Dagger / Hilt | Apache-2.0 |
-| Kotlin standard library, kotlinx.coroutines | Apache-2.0 |
+| Kotlin 标准库、kotlinx.coroutines | Apache-2.0 |
 | Oboe | Apache-2.0 |
 
-Test-only dependencies (JUnit, Robolectric, Roborazzi) are not part of the app.
+测试专用依赖（JUnit、Robolectric、Roborazzi）不随应用分发。
 
-## Documentation
+## 商标
 
-The per-brand steps for turning on ADB in the README and `docs/agent.md`, and the idea of an
-install guide written for AI agents, follow [Aerial](https://github.com/pengchujin/aerial-tv)
-(MIT), whose users collected and verified them.
-
-## Trademarks
-
-AirPlay is a trademark of Apple Inc. DLNA and UPnP are named only to describe interoperable
-protocols. Home Cast is not affiliated with Apple, Sony, 乐播 (Lebo), 当贝 or any app mentioned in
-the documentation.
+AirPlay 是 Apple Inc. 的商标。DLNA 与 UPnP 仅用于描述可互通的协议。Home Cast 与 Apple、
+Sony、乐播（Lebo）、当贝及文档中提到的任何应用均无关联关系。

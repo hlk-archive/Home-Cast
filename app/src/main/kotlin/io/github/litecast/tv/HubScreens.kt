@@ -1,7 +1,6 @@
 /*
- * Home Cast adaptation and subsequent modifications (2026).
+ * Home Cast (2026).
  * SPDX-License-Identifier: GPL-3.0-only
- * Existing copyright and license notices remain applicable.
  */
 
 package io.github.litecast.tv
@@ -75,12 +74,11 @@ internal fun HubCard(
 ) {
     val shape = RoundedCornerShape(width * .021f)
     var focused by remember { mutableStateOf(false) }
-    Column(modifier.height(height * .43f).clip(shape)
-        .background(Brush.linearGradient(listOf(Tv.SurfaceRaised, Tv.Surface)))
-        .border(if (focused) 2.dp else 1.dp, if (focused) Tv.Focus else Tv.Stroke, shape)
+    Column(modifier.height(height * .43f)
+        .glass(shape, focused = focused, strong = true)
         .tvClickable(onClick = onClick) { focused = it }
         .padding(width * .019f)) {
-        Box(Modifier.size(width * .057f).background(Tv.BrandSoft, RoundedCornerShape(width * .014f)),
+        Box(Modifier.size(width * .057f).glass(RoundedCornerShape(width * .014f), strong = true, tint = Tv.Brand),
             contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(width * .031f), tint = Tv.Brand)
         }
@@ -98,10 +96,11 @@ internal fun HubCard(
 @Composable
 private fun HubPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val backFocus = remember { FocusRequester() }
-    BoxWithConstraints(Modifier.fillMaxSize().graphite(), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        TechBackdrop()
         val shape = RoundedCornerShape(20.dp)
         Column(Modifier.width(maxWidth * .82f).height(maxHeight * .90f)
-            .background(Tv.Surface, shape).border(1.dp, Tv.Stroke, shape)
+            .glass(shape, strong = true)
             .padding(horizontal = maxWidth * .027f, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = Tv.Title, modifier = Modifier.weight(1f))
@@ -317,7 +316,7 @@ internal fun FileTransferScreen(onBack: () -> Unit) {
             stringResource(if (enabled) R.string.lc_on else R.string.lc_off), enabled) { enabled = !enabled }
         if (progress.isNotEmpty()) Text(progress,style=Tv.Body.copy(color=Tv.Brand),maxLines=1,overflow=TextOverflow.Ellipsis)
         if (matrix != null && url != null) {
-            Row(Modifier.fillMaxWidth().background(Tv.Background, RoundedCornerShape(14.dp)).padding(14.dp),
+            Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(14.dp), strong = true).padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(176.dp).clip(RoundedCornerShape(12.dp)).background(Color.White)) {
                     QrCodeCanvas(matrix, Modifier.fillMaxSize())

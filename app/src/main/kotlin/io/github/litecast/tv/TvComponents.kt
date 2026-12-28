@@ -1,8 +1,3 @@
-/*
- * Copyright (C) 2026 LiteCast contributors
- * SPDX-License-Identifier: GPL-3.0-only
- */
-
 package io.github.litecast.tv
 
 import androidx.compose.animation.animateColorAsState
@@ -74,13 +69,6 @@ fun PillButton(
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val bg by animateColorAsState(
-        when {
-            focused -> Tv.Focus
-            enabled && emphasized -> Tv.BrandSoft
-            else -> Color.Transparent
-        }, animationSpec = tween(120), label = "pillBg"
-    )
     val fg = when {
         !enabled -> Tv.TextTertiary
         focused -> Tv.Background
@@ -89,14 +77,17 @@ fun PillButton(
     }
     val scale by animateFloatAsState(if (enabled && focused) 1.045f else 1f, tween(120), label = "pillScale")
     val unit = with(LocalDensity.current) { labelSize.toDp() }
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(14.dp)
+    // Glass: translucent sheen + rim. A focused button fills with the focus colour so the
+    // label stays readable from three metres away.
+    val lit = enabled && focused
     Row(
         modifier = modifier
             .scale(scale)
-            .clip(shape)
-            .background(bg)
-            .then(if (focused) Modifier.border(2.dp, Tv.Focus, shape)
-                else if (emphasized && enabled) Modifier.border(1.dp, Tv.Stroke, shape) else Modifier)
+            .then(
+                if (lit) Modifier.glass(shape, tint = Tv.Focus, focused = true)
+                else Modifier.glass(shape, strong = enabled && emphasized)
+            )
             .tvClickable(onClick = onClick, enabled = enabled) { focused = it }
             .heightIn(min = maxOf(32.dp, unit * 2.68f))
             .padding(horizontal = unit * .76f, vertical = 4.dp),
@@ -119,8 +110,7 @@ fun StatusDot(color: Color, diameter: Dp = 10.dp) {
 fun StatusChip(label: String, color: Color, screenWidth: Dp) {
     val shape = RoundedCornerShape(50)
     Row(
-        Modifier.background(color.copy(alpha = .10f), shape)
-            .border(1.dp, color.copy(alpha = .28f), shape)
+        Modifier.glass(shape, tint = color)
             .padding(horizontal = screenWidth * .009f, vertical = screenWidth * .005f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -136,13 +126,12 @@ fun ConnectionGuide(icon: ImageVector, title: String, body: String, screenWidth:
     val iconShape = RoundedCornerShape(screenWidth * .011f)
     Row(
         Modifier.fillMaxWidth()
-            .background(Tv.Surface, shape)
-            .border(1.dp, Tv.Stroke, shape)
+            .glass(shape, strong = true)
             .padding(horizontal = screenWidth * .020f, vertical = screenWidth * .019f),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
-            Modifier.size(screenWidth * .052f).background(Tv.BrandSoft, iconShape),
+            Modifier.size(screenWidth * .052f).glass(iconShape, strong = true, tint = Tv.Brand),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, null, Modifier.size(screenWidth * .027f), tint = Tv.Brand)
@@ -169,8 +158,7 @@ fun KeyHints(hints: List<Pair<String, String>>, modifier: Modifier = Modifier) {
                 Box(
                     Modifier
                         .heightIn(min = 22.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .border(1.dp, Color(0x59FFFFFF), RoundedCornerShape(6.dp))
+                        .glass(RoundedCornerShape(7.dp), strong = true)
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -212,13 +200,10 @@ fun SettingRow(
     val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp().value }
     val shape = RoundedCornerShape((width * .009f).dp)
     var focused by remember { mutableStateOf(false) }
-    val bg by animateColorAsState(if (focused) Tv.SurfaceRaised else Tv.Background.copy(alpha = .45f), label = "rowBg")
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(bg)
-            .border(if (focused) 2.dp else 1.dp, if (focused) Tv.Focus else Tv.Stroke.copy(alpha = .55f), shape)
+            .glass(shape, focused = focused)
             .tvClickable(onClick) { focused = it }
             .padding(horizontal = (width * .014f).dp, vertical = (width * .009f).dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -234,7 +219,7 @@ fun SettingRow(
             Spacer(Modifier.width(16.dp))
             val valueShape = RoundedCornerShape(50)
             Text(value,
-                modifier = Modifier.background(if (valueOn) Tv.AccentSoft else Tv.SurfaceRaised, valueShape)
+                modifier = Modifier.glass(valueShape, strong = valueOn, tint = if (valueOn) Tv.Accent else Tv.Glass)
                     .padding(horizontal = (width * .009f).dp, vertical = 4.dp),
                 style = Tv.Label.copy(fontSize = (width * .013f).sp,
                     color = if (valueOn) Tv.Accent else Tv.TextSecondary),

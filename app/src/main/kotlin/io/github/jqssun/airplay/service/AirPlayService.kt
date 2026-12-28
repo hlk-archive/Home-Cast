@@ -105,7 +105,7 @@ data class VideoPlaybackInfo(
     val speed: Float = 1f,
     val skipSilence: Boolean = false,
     val buffering: Boolean = false,
-    // LiteCast: the TV player hides the time bar for live streams and only seeks where it can
+    // Home Cast: the TV player hides the time bar for live streams and only seeks where it can
     val live: Boolean = false,
     val seekable: Boolean = true,
 )
@@ -129,7 +129,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
     private val _videoLocation = MutableStateFlow<String?>(null)
     val videoLocation = _videoLocation.asStateFlow()
 
-    // LiteCast: the shared URL player serves both AirPlay video and DLNA
+    // Home Cast: the shared URL player serves both AirPlay video and DLNA
     enum class VideoSource { AIRPLAY, DLNA }
     private val _videoSource = MutableStateFlow(VideoSource.AIRPLAY)
     val videoSource = _videoSource.asStateFlow()
@@ -154,7 +154,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
     private val _dlnaProbe = Executors.newSingleThreadExecutor()
     private val _dlnaRetry = Runnable { _retryDlna() }
     private val _dlnaFailEnd = Runnable { _endVideoPlayback("DLNA playback failed") }
-    // LiteCast: say why a video doesn't start instead of spinning forever
+    // Home Cast: say why a video doesn't start instead of spinning forever
     private val _airplayFailEnd = Runnable { _airPlayFailure.value = null }
     @Volatile private var _videoEverReady = false
     private val _slowStart = Runnable {
@@ -227,7 +227,6 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
     internal val dlnaDescriptions get() = dlnaRenderer?.description
     internal val dlnaLoadId get() = _dlnaLoadId
     internal val dlnaLoadTitle get() = _dlnaTitle
-    internal val dlnaLoadMime get() = _dlnaMime
 
     private val _videoTracks = MutableStateFlow(VideoTracksState())
     val videoTracks = _videoTracks.asStateFlow()
@@ -527,7 +526,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
         if (!isCurrentPlayer(owner)) return
         _playerResumed = false
         _lastPlayerLaunchAtMs = 0L
-        // LiteCast: a transient pause can resume without a new window focus callback.
+        // Home Cast: a transient pause can resume without a new window focus callback.
         _trace("player.pause")
         _suspendMirrorWait()
     }
@@ -975,7 +974,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
             stopSelf(startId)
             return START_NOT_STICKY
         }
-        // LiteCast (after sony-airplay-tv): a TV receiver must come back after the system reclaims it
+        // Home Cast: a TV receiver must come back after the system reclaims it
         if (intent?.action == ACTION_START_SERVER ||
             (intent == null && prefs.getBoolean(LiteCast.PREF_RECEIVER_ENABLED, true))) {
             // Android 12+ can refuse a foreground start after a sticky restart or from a background check; give up quietly
@@ -1000,7 +999,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
         return if (isReceiverActive) START_STICKY else START_NOT_STICKY
     }
 
-    // LiteCast: always-on TV receiver; a permanent wake lock would keep the TV awake in standby
+    // Home Cast: always-on TV receiver; a permanent wake lock would keep the TV awake in standby
     private val _isTv by lazy { isTvDevice() }
 
     private fun _holdWakeLockWhileCasting() {
@@ -1165,7 +1164,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
         var port = NativeBridge.nativeStart(nativeHandle, requestedPort)
         var usedFallbackPort = false
         if (port < 0) {
-            // LiteCast: a pre-installed receiver (e.g. 乐播 / built-in AirPlay) may already hold the port
+            // Home Cast: a pre-installed receiver (e.g. 乐播 / built-in AirPlay) may already hold the port
             _trace("server.bind.fail")
             logAirPlayEvent("server.bind.fail requestedPort=$requestedPort reason=port_busy_or_bind_failed")
             port = NativeBridge.nativeStart(nativeHandle, 0)
@@ -1726,7 +1725,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
     }
 
     override fun onDestroy() {
-        // LiteCast (as in sony-airplay-tv): a system-initiated destroy must not persist "receiver off"
+        // Home Cast: a system-initiated destroy must not persist "receiver off"
         _shutdown()
         _dlnaProbe.shutdownNow()
         _hardwareExecutor.shutdownNow()
@@ -2074,7 +2073,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
         _connectionSeq.incrementAndGet()
         val count = _connectionCount.updateAndGet { it + 1 }
         log("Sender connected ($count)")
-        // LiteCast: senders probe /info when the AirPlay list opens; only real sessions pop the UI
+        // Home Cast: senders probe /info when the AirPlay list opens; only real sessions pop the UI
         if (count == 1) log("Sender probing")
     }
 
@@ -2151,7 +2150,17 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
     override fun onMetadata(data: ByteArray) {
         val map = DmapParser.parse(data)
         _postSender {
-            val info = TrackInfo.fromDmap(map, _trackInfo.value.coverArt)
+            // Senders repeat metadata packets, often with only some of the fields filled in.
+            // Blanking a field the previous packet already provided makes the TV text blink.
+            val prev = _trackInfo.value
+            val parsed = TrackInfo.fromDmap(map, prev.coverArt)
+            val info = parsed.copy(
+                title = parsed.title.ifBlank { prev.title },
+                artist = parsed.artist.ifBlank { prev.artist },
+                album = parsed.album.ifBlank { prev.album },
+                genre = parsed.genre.ifBlank { prev.genre },
+                durationMs = if (parsed.durationMs > 0) parsed.durationMs else prev.durationMs,
+            )
             _trackInfo.value = info
             if (info.durationMs > 0) _durationMs.value = info.durationMs
             if (info.title.isNotBlank() || info.durationMs > 0) _identifyAudioTrack()
@@ -2162,15 +2171,12 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
     }
 
     override fun onCoverArt(data: ByteArray) {
-        // Some senders repeat exactly the same image on every progress update.
-        // Ignore it before decoding, and recheck on main to cover concurrent callbacks.
-        if (_coverArtBytes?.contentEquals(data) == true) return
+        // iPhones resend the same artwork with every metadata packet. Decoding and publishing a
+        // new bitmap each time re-baked the whole backdrop and made the screen blink.
+        _coverArtBytes?.let { if (it.contentEquals(data)) return }
         val bmp = BitmapFactory.decodeByteArray(data, 0, data.size) ?: return
         _postSender {
-            if (_coverArtBytes?.contentEquals(data) == true) {
-                bmp.recycle()
-                return@_postSender
-            }
+            if (_coverArtBytes?.contentEquals(data) == true) return@_postSender
             _coverArtBytes = data
             _trackInfo.value = _trackInfo.value.copy(coverArt = bmp)
             _updateMediaMetadata()
@@ -2449,7 +2455,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
         connections = _connectionCount.value,
     )
 
-    // ---------------------------------------------------------------- LiteCast: DLNA + TV controls
+    // ---------------------------------------------------------------- Home Cast: DLNA + TV controls
 
     /** Ends mirroring/audio sessions from the TV side (remote's Back key). */
     open fun disconnectClients() {
@@ -2723,7 +2729,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
 
     // helpers
 
-    // Always use a LiteCast-exclusive persisted Locally Administered Unicast MAC (LAA) so
+    // Always use a Home Cast-exclusive persisted Locally Administered Unicast MAC (LAA) so
     // AirPlay `deviceid` and `_raop._tcp` hwAddr never collide with a TV's built-in AirPlay service
     // (on Android 5.x/API 22, NetworkInterface.hardwareAddress exposes the TV's real wlan0/eth0 MAC).
     private fun getHwAddr(): ByteArray = AirPlayIdentity.loadOrCreateMac(prefs)
@@ -2797,7 +2803,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
         _mainHandler.post {
             if (_lastPin == null && !currentCastMode().canReturn && _airPlayFailure.value == null) return@post
             val now = SystemClock.elapsedRealtime()
-            // LiteCast: a second singleTask launch pauses the player on some TVs.
+            // Home Cast: a second singleTask launch pauses the player on some TVs.
             if (!shouldLaunchPlayerActivity(
                     launchOnConnect = shouldLaunchOnConnect(),
                     playerResumed = _playerResumed,
@@ -2809,7 +2815,7 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
                 return@post
             }
             _lastPlayerLaunchAtMs = now.coerceAtLeast(1L)
-            // LiteCast: the full-screen TV player replaces the upstream activity
+            // Home Cast: the full-screen TV player replaces the built-in activity
             val launchIntent = LiteCast.playerIntent(this)
             try {
                 startActivity(launchIntent)
@@ -2853,12 +2859,12 @@ open class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener
         const val ACTION_NEXT = "io.github.jqssun.airplay.NEXT"
         const val ACTION_PREV = "io.github.jqssun.airplay.PREV"
         const val ACTION_START_SERVER = "io.github.jqssun.airplay.START_SERVER"
-        /** LiteCast: set by KeepAliveJobService */
+        /** Home Cast: set by KeepAliveJobService */
         const val EXTRA_BACKGROUND_RECOVERY = "io.github.litecast.BACKGROUND_RECOVERY"
         // shared with dpad/double-tap seeks
         const val VIDEO_SEEK_STEP_MS = 10_000L
 
-        // LiteCast
+        // Home Cast
         private const val DLNA_LIVE_OFFSET_MS = 8_000L
         private const val DLNA_ERROR_LINGER_MS = 5_000L
         private const val SLOW_START_MS = 15_000L

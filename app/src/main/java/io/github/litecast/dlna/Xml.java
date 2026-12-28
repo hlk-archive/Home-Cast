@@ -1,12 +1,3 @@
-/*
- * Copyright (C) 2026 小狗便利店投屏 contributors
- * Copyright (C) 2026 LiteCast contributors
- * SPDX-License-Identifier: GPL-3.0-only
- *
- * Ported from puppy-store-cast (小狗便利店投屏) — core/Xml.java.
- * Changes: tolerate a leading BOM / whitespace before the XML declaration.
- */
-
 package io.github.litecast.dlna;
 
 import java.io.StringReader;

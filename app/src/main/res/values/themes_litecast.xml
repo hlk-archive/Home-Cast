@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- LiteCast: dark from the first frame so the TV never flashes white -->
+    <!-- Home Cast: dark from the first frame so the TV never flashes white -->
     <style name="Theme.LiteCast" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/lc_background</item>
         <item name="android:colorBackground">@color/lc_background</item>

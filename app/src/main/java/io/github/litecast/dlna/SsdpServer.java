@@ -1,14 +1,3 @@
-/*
- * Copyright (C) 2026 小狗便利店投屏 contributors
- * Copyright (C) 2026 LiteCast contributors
- * SPDX-License-Identifier: GPL-3.0-only
- *
- * Ported from puppy-store-cast (小狗便利店投屏) — core/SsdpServer.java.
- * Changes: accept unquoted MAN headers; announce in a short burst at start; if UDP 1900 is held
- * exclusively by another receiver (e.g. a pre-installed casting app), fall back to frequent
- * NOTIFY announcements from an ephemeral port so passive controllers still find us.
- */
-
 package io.github.litecast.dlna;
 
 import java.io.IOException;

@@ -1,7 +1,6 @@
 /*
- * Home Cast adaptation and subsequent modifications (2026).
+ * Home Cast (2026).
  * SPDX-License-Identifier: GPL-3.0-only
- * Existing copyright and license notices remain applicable.
  */
 
 package io.github.litecast.tv
@@ -80,7 +79,7 @@ internal fun screenSurface(aspect:Float, mode:Int) = Modifier.fillMaxSize().layo
     if (!control.open) return
     val label=stringResource(listOf(R.string.hc_fit,R.string.hc_crop,R.string.hc_stretch)[control.mode])
     Column(Modifier.align(Alignment.CenterEnd).padding(32.dp)
-        .background(Tv.Surface,RoundedCornerShape(16.dp)).padding(20.dp),
+        .glass(RoundedCornerShape(16.dp), strong = true).padding(20.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Text(stringResource(R.string.hc_view)+"   ‹  "+label+"  ›",style=Tv.Body.copy(color=if(control.row==0) Tv.Focus else Tv.TextSecondary))
         if(speed!=null) Text(stringResource(R.string.hc_rate)+"   ‹  "+speed+"×  ›",style=Tv.Body.copy(color=if(control.row==1) Tv.Focus else Tv.TextSecondary))

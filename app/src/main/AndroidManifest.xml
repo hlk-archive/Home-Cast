@@ -20,7 +20,7 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
-    <!-- LiteCast: some TVs only have Ethernet; the Wi-Fi permissions must not hide the app there -->
+    <!-- Home Cast: some TVs only have Ethernet; the Wi-Fi permissions must not hide the app there -->
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.faketouch" android:required="false" />
@@ -53,7 +53,7 @@
         android:theme="@style/Theme.AirPlayServer">
         <activity android:name="io.github.litecast.tv.WindowsCast" android:exported="false" android:theme="@style/Theme.LiteCast.Player" />
 
-        <!-- LiteCast: TV home screen is the launcher entry -->
+        <!-- Home Cast: TV home screen is the launcher entry -->
         <activity
             android:name="io.github.litecast.tv.DiagnosticActivity"
             android:exported="false"
@@ -78,7 +78,7 @@
             android:exported="false"
             android:theme="@style/Theme.LiteCast.Player" />
 
-        <!-- LiteCast: full-screen player in its own task, so closing it returns to whatever was on screen -->
+        <!-- Home Cast: full-screen player in its own task, so closing it returns to whatever was on screen -->
         <activity
             android:name="io.github.litecast.tv.PlayerActivity"
             android:exported="false"
@@ -89,7 +89,7 @@
             android:noHistory="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|navigation|keyboard|uiMode|colorMode" />
 
-        <!-- Upstream receiver UI, kept as the "Advanced" settings screen -->
+        <!-- Receiver UI, kept as the "Advanced" settings screen -->
         <activity
             android:name=".MainActivity"
             android:exported="false"
@@ -114,7 +114,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- LiteCast: optional check that brings the receiver back after a blocked boot start or a kill -->
+        <!-- Home Cast: optional check that brings the receiver back after a blocked boot start or a kill -->
         <service
             android:name="io.github.litecast.KeepAliveJobService"
             android:exported="false"

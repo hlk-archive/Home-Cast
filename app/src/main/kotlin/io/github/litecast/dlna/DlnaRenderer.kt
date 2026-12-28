@@ -1,10 +1,8 @@
 /*
- * Copyright (C) 2026 小狗便利店投屏 contributors
- * Copyright (C) 2026 LiteCast contributors
  * SPDX-License-Identifier: GPL-3.0-only
  *
  * DLNA MediaRenderer: binds the UPnP HTTP/SSDP endpoints to the current Wi-Fi/Ethernet address
- * (re-binding when the network changes, as puppy-store-cast's ReceiverService does) and answers
+ * (re-binding when the network changes) and answers
  * RenderingControl / ConnectionManager. AVTransport lives in [AvTransport]; playback is delegated
  * to the shared URL player owned by the service.
  */

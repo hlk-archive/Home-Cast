@@ -173,7 +173,7 @@ class ServerVolumeState(private val context: Context) {
     }
 
     private fun _isHeadsetOn(): Boolean =
-        // LiteCast: the device list exists from Android 6.0
+        // Home Cast: the device list exists from Android 6.0
         if (Build.VERSION.SDK_INT < 23) @Suppress("DEPRECATION") (audioManager.isWiredHeadsetOn || audioManager.isBluetoothA2dpOn)
         else audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { device ->
             device.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||

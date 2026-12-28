@@ -1,9 +1,4 @@
-/*
- * Copyright (C) 2026 LiteCast contributors
- * SPDX-License-Identifier: GPL-3.0-only
- */
-
-// LiteCast: stand-ins for the media3-ui-compose-material3 controls on the AirPlay music screen.
+// Home Cast: stand-ins for the media3-ui-compose-material3 controls on the AirPlay music screen.
 // That library only exists from Media3 1.9, which needs Android 6.0; these are built on the state
 // holders of media3-ui-compose 1.8 so the app still installs on Android 5.x TVs. The names and
 // parameters match the library's, so MainScreen only changes its imports.

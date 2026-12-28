@@ -7,9 +7,10 @@ internal data class DlnaTrackMetadata(
     val artist: String = "",
     val album: String = "",
     val albumArtUri: String = "",
+    val lyrics: String = "",
 ) {
     companion object {
-        private val fieldNames = setOf("title", "creator", "artist", "album", "albumArtURI")
+        private val fieldNames = setOf("title", "creator", "artist", "album", "albumArtURI", "lyrics")
 
         // Read text up to the next tag or EOF, so a missing end tag does not swallow later fields.
         private val recoveryField = Regex(
@@ -44,6 +45,7 @@ internal data class DlnaTrackMetadata(
             return DlnaTrackMetadata(
                 fields["title"].orEmpty(), fields["artist"] ?: fields["creator"].orEmpty(),
                 fields["album"].orEmpty(), fields["albumArtURI"].orEmpty().replace("&amp;", "&"),
+                fields["lyrics"].orEmpty(),
             )
         }
 

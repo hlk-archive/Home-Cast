@@ -55,13 +55,13 @@ data class PlaybackSnapshot(
     val speed: Float = 1f,
     val skipSilence: Boolean = false,
     val buffering: Boolean = false,
-    // LiteCast: extra state for the DLNA renderer
+    // Home Cast: extra state for the DLNA renderer
     val live: Boolean = false,
     val seekable: Boolean = false,
     val playerReady: Boolean = false,
 )
 
-// LiteCast: options for URLs pushed by DLNA senders (AirPlay keeps the defaults)
+// Home Cast: options for URLs pushed by DLNA senders (AirPlay keeps the defaults)
 data class PlayOptions(
     val mimeType: String? = null,
     val userAgent: String? = null,
@@ -90,7 +90,7 @@ class AirPlayVideoPlayer(private val context: Context) {
     var onCues: ((List<SubtitleCue>) -> Unit)? = null
     var onEnded: (() -> Unit)? = null
     var diagnosticCallback: ((String) -> Unit)? = null
-    // LiteCast: return true when the error was handled (e.g. retried); otherwise onEnded runs
+    // Home Cast: return true when the error was handled (e.g. retried); otherwise onEnded runs
     var onError: ((PlaybackException) -> Boolean)? = null
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
@@ -206,7 +206,7 @@ class AirPlayVideoPlayer(private val context: Context) {
         } else {
             ExoPlayer.Builder(context)
         }
-        // LiteCast: LAN and localhost (the HLS proxy) never go through a proxy set on the TV's
+        // Home Cast: LAN and localhost (the HLS proxy) never go through a proxy set on the TV's
         // Wi-Fi; DLNA URLs also get a browser-like user agent and patient timeouts
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true)
         options.userAgent?.let { ua ->
@@ -218,7 +218,7 @@ class AirPlayVideoPlayer(private val context: Context) {
         )
         val p = builder.build()
         player = p
-        p.trackSelectionParameters = maximumVideoQuality(withResetTrackSelections(p.trackSelectionParameters))
+        _resetTrackSelectionParameters(p)
         p.addListener(events)
         p.addAnalyticsListener(events)
         pendingSurface?.takeIf { it.isValid }?.let {
@@ -531,7 +531,6 @@ class AirPlayVideoPlayer(private val context: Context) {
                 subtitleTracks = subtitleItems,
                 subtitlesDisabled = subtitlesDisabled,
                 audioOnly = isAudioOnly(tracks),
-                videoSelected = tracks.isTypeSelected(C.TRACK_TYPE_VIDEO),
             )
         )
     }

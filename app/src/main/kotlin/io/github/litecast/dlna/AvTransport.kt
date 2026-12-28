@@ -1,15 +1,12 @@
 /*
- * Copyright (C) 2026 小狗便利店投屏 contributors
- * Copyright (C) 2026 LiteCast contributors
  * SPDX-License-Identifier: GPL-3.0-only
  *
- * AVTransport state machine. The action handling follows puppy-store-cast's ReceiverService
- * (小狗便利店投屏); it is kept free of Android types so it can be unit-tested on the JVM.
+ * AVTransport state machine. Action handling is kept free of Android types so it can be unit-tested on the JVM.
  *
  * Sender quirks handled here:
  *  - SetAVTransportURI without a following Play (auto-play after a short grace period)
  *  - the same URI being set again while it is already playing (ignored, no reload)
- *  - a spurious Seek(0) right after playback starts (ignored once, as SonyCast-AndroidTV does)
+ *  - a spurious Seek(0) right after playback starts (ignored once, as some receivers do)
  */
 
 package io.github.litecast.dlna

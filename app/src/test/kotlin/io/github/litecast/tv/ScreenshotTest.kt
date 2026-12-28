@@ -1,8 +1,3 @@
-/*
- * Copyright (C) 2026 LiteCast contributors
- * SPDX-License-Identifier: GPL-3.0-only
- */
-
 package io.github.litecast.tv
 
 import android.graphics.Bitmap
@@ -142,6 +137,19 @@ class ScreenshotTest {
         MusicContent(track = TrackInfo(title = "夏夜晚风", artist = "示例歌手", coverArt = fakeCover()),
             position = 24_000, duration = 181_000, playing = false, source = "DLNA 音频", dlna = true,
             lines = phrases.mapIndexed { index, text -> io.github.litecast.lyrics.LyricLine(index * 12_000L, text) })
+    }
+
+    @Test
+    fun musicNoLyrics() = shot("player-music-nolyrics") {
+        MusicContent(track = TrackInfo(title = "一起向着同一个方向跋涉", artist = "白衣偕行 · 星光偏爱路人", coverArt = fakeCover()),
+            position = 186_000, duration = 249_000, playing = true, source = "AirPlay 音频")
+    }
+
+    @Test
+    fun musicSenderLyrics() = shot("player-music-sender") {
+        MusicContent(track = TrackInfo(title = "夏夜晚风", artist = "示例歌手", coverArt = fakeCover()),
+            position = 24_000, duration = 181_000, playing = true, source = "DLNA 音频", dlna = true,
+            plainLyrics = listOf("夜色正浓", "街灯下的影子", "把今天没说完的话留给明天的海风", "潮水退去", "天光渐亮"))
     }
 
     @Test

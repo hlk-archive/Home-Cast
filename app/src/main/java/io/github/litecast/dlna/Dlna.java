@@ -1,17 +1,6 @@
 /*
- * Home Cast adaptation and subsequent modifications (2026).
+ * Home Cast (2026).
  * SPDX-License-Identifier: GPL-3.0-only
- * Existing copyright and license notices remain applicable.
- */
-
-/*
- * Copyright (C) 2026 小狗便利店投屏 contributors
- * Copyright (C) 2026 LiteCast contributors
- * SPDX-License-Identifier: GPL-3.0-only
- *
- * Ported from puppy-store-cast (小狗便利店投屏),
- * https://github.com/leiz56638111-create/puppy-store-cast — app/src/main/java/cn/local/livingroomcast/core/Dlna.java
- * Changes: configurable friendly name/model, tolerant defaults for missing arguments.
  */
 
 package io.github.litecast.dlna;

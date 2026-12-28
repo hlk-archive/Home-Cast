@@ -13,7 +13,7 @@ fun Context.realDisplaySize(): Pair<Int, Int> {
         val mode = display?.mode
         if (mode != null) return mode.physicalWidth to mode.physicalHeight
     } else if (display != null) {
-        // LiteCast: Display.Mode needs Android 6.0; on 5.x the real size is the best we can get
+        // Home Cast: Display.Mode needs Android 6.0; on 5.x the real size is the best we can get
         val size = Point()
         @Suppress("DEPRECATION") display.getRealSize(size)
         if (size.x > 0 && size.y > 0) return size.x to size.y

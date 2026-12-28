@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.text.format.DateFormat
-import androidx.core.os.ConfigurationCompat
+import androidx.core.graphics.scale
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -38,42 +39,33 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.jqssun.airplay.Prefs
-import io.github.jqssun.airplay.R
-import io.github.jqssun.airplay.audio.TrackInfo
 import io.github.jqssun.airplay.get
 import io.github.jqssun.airplay.observe
+import io.github.jqssun.airplay.R
+import io.github.jqssun.airplay.audio.TrackInfo
 import io.github.jqssun.airplay.service.AirPlayService
 import io.github.jqssun.airplay.service.VideoPlaybackInfo
 import io.github.litecast.diagnostics.Diagnostics
+import io.github.litecast.lyrics.LrcParser
 import io.github.litecast.lyrics.LyricLine
-import io.github.litecast.lyrics.LyricsController
-import io.github.litecast.lyrics.LyricsRepository
-import io.github.litecast.lyrics.ONLINE_LYRICS_PREF
-import io.github.litecast.lyrics.TrackQuery
-import io.github.litecast.lyrics.prefersSimplifiedLyrics
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import java.util.Locale
-
-private data class MusicDisplaySnapshot(val track: TrackInfo, val position: Long, val duration: Long, val playing: Boolean)
-private class MusicDisplayHistory(var latest: MusicDisplaySnapshot)
+import kotlinx.coroutines.withContext
+import kotlin.math.sqrt
 
 @Composable
-internal fun AirPlayMusic(svc: AirPlayService, holdPrevious: Boolean = false, onBack: () -> Unit) {
+internal fun AirPlayMusic(svc: AirPlayService, onBack: () -> Unit) {
     val track = svc.trackInfo.collectOr(TrackInfo())
     val duration = svc.durationMs.collectOr(0L)
     val playing = svc.playing.collectOr(true)
     val position by produceState(svc.currentPositionMs(), svc) {
-        while (true) { value = svc.currentPositionMs(); delay(250) }
+        while (true) { value = svc.currentPositionMs(); delay(200) }
     }
-    val observed = MusicDisplaySnapshot(track, position, duration, playing)
-    // Retention is not observable Compose state: a progress tick needs only one redraw.
-    val history = remember(svc) { MusicDisplayHistory(observed) }
-    SideEffect { if (!holdPrevious) history.latest = observed }
-    val visible = if (holdPrevious) history.latest else observed
     val prefs = LocalContext.current.getSharedPreferences(Prefs.NAME, Context.MODE_PRIVATE)
     val name by remember(prefs) { prefs.observe { this[Prefs.SERVER_NAME] } }.collectAsState(prefs[Prefs.SERVER_NAME])
     BackHandler(onBack = onBack)
-    MusicWithLyrics(visible.track, visible.position, visible.duration, visible.playing, stringResource(R.string.lc_player_music, name), false, onBack)
+    // AirPlay audio metadata carries title, artist, album and artwork - never lyrics.
+    MusicWithLyrics(track, position, duration, playing, stringResource(R.string.lc_player_music, name), false, onBack)
 }
 
 @Composable
@@ -96,13 +88,9 @@ internal fun DlnaMusic(svc: AirPlayService, title: String, info: VideoPlaybackIn
     val bytes = embeddedArt?.artworkData
     val artUri = credit(credits?.albumArtUri, embeddedArt?.artworkUri?.toString())
     val artwork = remember { DlnaArtwork(Diagnostics::appendDlna) }
-    // DIDL descriptions and byte arrays can be new objects with identical content.
-    // Key the request by actual artwork identity rather than every metadata event.
-    val mediaUri = snapshot?.mediaUri.orEmpty()
-    val artBytes = remember(bytes) { bytes?.let(::ArtworkContentKey) }
-    val cover by key(svc.dlnaLoadId, mediaUri, trackTitle, artUri, artBytes, embeddedTrack) {
+    val cover by key(snapshot, trackTitle, artUri, bytes) {
         produceState<Bitmap?>(null) {
-            if (mediaUri.isNotEmpty()) value = artwork.load(artUri, mediaUri, bytes, preferEmbedded = embeddedTrack)
+            if (snapshot != null) value = artwork.load(artUri, snapshot.mediaUri, bytes, preferEmbedded = embeddedTrack)
         }
     }
     val track = TrackInfo(
@@ -112,59 +100,40 @@ internal fun DlnaMusic(svc: AirPlayService, title: String, info: VideoPlaybackIn
         coverArt = cover,
     )
     MusicWithLyrics(track, info.positionMs, info.durationMs, info.playing, stringResource(R.string.lc_music_dlna),
-        true, onBack, creditsReady = credits != null)
+        true, onBack, senderLyrics = credits?.lyrics.orEmpty())
 }
 
 @Composable
 private fun MusicWithLyrics(track: TrackInfo, position: Long, duration: Long, playing: Boolean,
-                            source: String, dlna: Boolean, onBack: () -> Unit, creditsReady: Boolean = true) {
-    val context = LocalContext.current
-    val prefs = remember(context) { context.getSharedPreferences(Prefs.NAME, Context.MODE_PRIVATE) }
-    val scope = rememberCoroutineScope()
-    val configuration = LocalConfiguration.current
-    val simplify = remember(configuration) {
-        prefersSimplifiedLyrics(ConfigurationCompat.getLocales(configuration)[0] ?: Locale.getDefault())
+                            source: String, dlna: Boolean, onBack: () -> Unit, senderLyrics: String = "") {
+    // The title column always shows the track name; only the lyric column carries lyrics.
+    val lyricsText = senderLyrics
+    // Only the lyrics the sender ships with the cast are shown: nothing is looked up online.
+    val timed = remember(lyricsText) {
+        if (lyricsText.isBlank() || !lyricsText.contains("[")) emptyList() else LrcParser.parse(lyricsText)
     }
-    val controller = remember(prefs, scope, simplify) {
-        val enabled = { prefs.getBoolean(ONLINE_LYRICS_PREF, true) }
-        val repository = LyricsRepository.get(context)
-        LyricsController(scope, enabled) { query -> repository.lookup(query, simplify, enabled) }
+    val plain = remember(lyricsText, timed) {
+        if (timed.isNotEmpty()) emptyList()
+        else lyricsText.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
     }
-    // Duration updates often differ by a few milliseconds (sender clock/rounding).
-    // Keep one positive duration per track; do not clear and refetch lyrics on each tick.
-    var lyricDuration by remember(track.title, track.artist, track.album, creditsReady) {
-        mutableLongStateOf(duration.coerceAtLeast(0))
-    }
-    LaunchedEffect(duration, track.title, track.artist, track.album, creditsReady) {
-        if (lyricDuration == 0L && duration > 0) lyricDuration = duration
-    }
-    val query = remember(track.title, track.artist, track.album, lyricDuration, creditsReady) {
-        if (creditsReady) TrackQuery.from(track.title, track.artist, track.album, lyricDuration) else null
-    }
-    DisposableEffect(controller, query) {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
-            if (changed == ONLINE_LYRICS_PREF || changed == null) controller.select(query)
-        }
-        prefs.registerOnSharedPreferenceChangeListener(listener)
-        controller.select(query)
-        onDispose {
-            prefs.unregisterOnSharedPreferenceChangeListener(listener)
-            controller.select(null)
-        }
-    }
-    val result by key(controller) { controller.result.collectAsState() }
-    val lines = result?.takeIf { it.track == query }?.lines.orEmpty()
-    MusicContent(track, position, duration, playing, source, dlna, lines, onBack)
+    MusicContent(track, position, duration, playing, source, dlna, timed, plain, onBack)
 }
 
 @Composable
 internal fun MusicContent(
     track: TrackInfo, position: Long, duration: Long, playing: Boolean,
-    source: String, dlna: Boolean = false, lines: List<LyricLine> = emptyList(), onBack: () -> Unit = {},
+    source: String, dlna: Boolean = false, lines: List<LyricLine> = emptyList(),
+    plainLyrics: List<String> = emptyList(), onBack: () -> Unit = {},
 ) {
     val art = track.coverArt
-    // Fixed background and brightness: no album tint resets and no animated
-    // full-screen alpha changes during audio pause/buffer events.
+    val brightness by animateFloatAsState(if (playing) 1f else .9f, tween(120), label = "musicBrightness")
+    // Keep the backdrop stable: a sender that re-sends artwork must not re-bake it every packet.
+    var tint by remember { mutableStateOf(Color.Transparent) }
+    LaunchedEffect(art) {
+        if (art == null) return@LaunchedEffect
+        val next = withContext(Dispatchers.Default) { coverTint(art) }
+        if (next.alpha > 0f && rgbDistance(next, tint) > .08f) tint = next
+    }
     val clock by produceState("") {
         while (true) {
             val now = System.currentTimeMillis()
@@ -172,10 +141,11 @@ internal fun MusicContent(
             delay(60_000L - now % 60_000L)
         }
     }
-    BoxWithConstraints(Modifier.fillMaxSize().background(Tv.Background)) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Backdrop is its own composable: the 200 ms playback clock must not rebuild it.
+        TechBackdrop(tint)
         val width = maxWidth
         val height = maxHeight
-        val hasLyrics = lines.isNotEmpty()
         val mono = Tv.Caption.copy(fontFamily = FontFamily.Monospace, fontSize = (width.value * .0125f).sp)
         Row(Modifier.fillMaxWidth().padding(start = width * .06f, end = width * .06f, top = height * .0595f),
             verticalAlignment = Alignment.CenterVertically) {
@@ -187,20 +157,24 @@ internal fun MusicContent(
             Spacer(Modifier.width(width * .0155f))
             Text(clock, style = mono)
         }
-        val side = width * if (hasLyrics) .06f else .125f
-        Row(Modifier.fillMaxSize().padding(start = side, end = side, top = height * .14f, bottom = height * .15f),
-            verticalAlignment = Alignment.CenterVertically) {
-            if (hasLyrics) {
-                Column(Modifier.width(width * (.88f * .42f))) {
-                    Sleeve(art, minOf(width * .246f, height * .49f))
-                    Spacer(Modifier.height(width * .0123f))
-                    TrackCredits(track, width, compact = true)
+        // Always the same split: sleeve + credits on the left, lyrics column on the right.
+        val side = width * .055f
+        Row(Modifier.fillMaxSize().padding(start = side, end = side, top = height * .135f, bottom = height * .145f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(width * .026f)) {
+            Column(Modifier.width(width * .88f * .37f),
+                horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.Center) {
+                Sleeve(art, minOf(width * .238f, height * .44f), brightness)
+                Spacer(Modifier.height(width * .0115f))
+                TrackCredits(track, width, compact = true)
+            }
+            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+                when {
+                    lines.isNotEmpty() -> LyricViewport(lines, position, duration, brightness, width,
+                        Modifier.fillMaxSize().padding(start = width * .012f))
+                    plainLyrics.isNotEmpty() -> PlainLyrics(plainLyrics, brightness, width)
+                    else -> TrackSubtitle(track, width)
                 }
-                LyricViewport(lines, position, width, Modifier.weight(1f).height(minOf(width * .273f, height * .60f)))
-            } else {
-                Sleeve(art, minOf(width * .306f, height * .59f))
-                Spacer(Modifier.weight(1f))
-                Box(Modifier.width(width * .332f)) { TrackCredits(track, width, compact = false) }
             }
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
@@ -227,27 +201,58 @@ internal fun MusicContent(
     }
 }
 
+/** Untimed lyrics a sender shipped: they scroll as plain text, no karaoke fill. */
+@Composable
+private fun PlainLyrics(lines: List<String>, brightness: Float, width: Dp) {
+    Column(Modifier.fillMaxSize().padding(start = width * .012f, end = width * .03f),
+        verticalArrangement = Arrangement.Center) {
+        for (line in lines.take(14)) {
+            Text(line, style = Tv.Body.copy(fontSize = (width.value * .0175f).sp,
+                lineHeight = (width.value * .026f).sp,
+                color = Tv.TextPrimary.copy(alpha = .72f * brightness)),
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(width * .0055f))
+        }
+    }
+}
+
+private fun rgbDistance(a: Color, b: Color): Float {
+    val dr = a.red - b.red
+    val dg = a.green - b.green
+    val db = a.blue - b.blue
+    return sqrt(dr * dr + dg * dg + db * db)
+}
+
+/** Under the sleeve the artist/album line goes; the track name sits in the right column. */
 @Composable
 private fun TrackCredits(track: TrackInfo, width: Dp, compact: Boolean) {
     val titleSize = (width.value * if (compact) .0265f else .048f).sp
+    val info = listOf(track.artist, track.album).filter { it.isNotBlank() }.joinToString(" · ")
+        .ifBlank { track.title }
     Column(Modifier.padding(end = if (compact) width * .03f else 0.dp)) {
-        Text(track.title, style = Tv.Title.copy(fontSize = titleSize, lineHeight = titleSize * 1.2f,
+        Text(info, style = Tv.Title.copy(fontSize = titleSize, lineHeight = titleSize * 1.2f,
             fontWeight = FontWeight.Normal), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(width * if (compact) .0043f else .011f))
-        Text(listOf(track.artist, track.album).filter { it.isNotBlank() }.joinToString(" · "),
-            style = Tv.Body.copy(color = Tv.LabelColor, fontSize = (width.value * if (compact) .0142f else .0175f).sp),
-            maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Right column when the sender shipped no lyrics: the track name goes there. */
+@Composable
+private fun TrackSubtitle(track: TrackInfo, width: Dp) {
+    Column(Modifier.padding(start = width * .012f, end = width * .03f)) {
+        Text(track.title, style = Tv.Title.copy(fontSize = (width.value * .0235f).sp, fontWeight = FontWeight.Normal,
+            color = Tv.TextPrimary.copy(alpha = .82f), lineHeight = (width.value * .032f).sp),
+            maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
-private fun Sleeve(art: Bitmap?, side: Dp) {
+private fun Sleeve(art: Bitmap?, side: Dp, brightness: Float) {
     val shape = RoundedCornerShape(side * .045f)
-    Box(Modifier.size(side).shadow(12.dp, shape).clip(shape).background(Tv.Surface)
-        .border(1.dp, Color.White.copy(alpha = .07f), shape)) {
-        if (art != null) Image(remember(art) { art.asImageBitmap() }, stringResource(R.string.lc_music_art),
+    Box(Modifier.size(side).shadow(12.dp, shape).glass(shape, strong = true)) {
+        if (art != null) Image(art.asImageBitmap(), stringResource(R.string.lc_music_art),
             Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else RecordSleeve()
+        if (brightness < 1f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 1f - brightness)))
     }
 }
 
@@ -271,3 +276,29 @@ private fun RecordSleeve() {
         }
     })
 }
+
+/** A 16×16 sample quantized into 512 RGB buckets. No large copy of the session artwork. */
+private fun coverTint(art: Bitmap): Color = runCatching {
+    val sample = art.scale(16, 16)
+    try {
+        val counts = IntArray(512)
+        val pixels = IntArray(256)
+        sample.getPixels(pixels, 0, 16, 0, 0, 16, 16)
+        fun bucket(pixel: Int) = ((pixel ushr 15) and 448) or ((pixel ushr 10) and 56) or ((pixel ushr 5) and 7)
+        for (pixel in pixels) if (pixel ushr 24 >= 128) counts[bucket(pixel)]++
+        val winner = counts.indices.maxByOrNull { counts[it] } ?: return@runCatching Color.Transparent
+        val n = counts[winner]
+        if (n == 0) return@runCatching Color.Transparent
+        var red = 0
+        var green = 0
+        var blue = 0
+        for (pixel in pixels) if (pixel ushr 24 >= 128 && bucket(pixel) == winner) {
+            red += pixel ushr 16 and 255
+            green += pixel ushr 8 and 255
+            blue += pixel and 255
+        }
+        Color(red / n, green / n, blue / n)
+    } finally {
+        if (sample !== art) sample.recycle()
+    }
+}.getOrDefault(Color.Transparent)

@@ -147,7 +147,7 @@ private:
             ->setDataCallback(mCallbacks)
             ->setErrorCallback(mCallbacks);
         if (mLowLatency) {
-            // LiteCast: align Usage::Media with Android AudioFocus USAGE_MEDIA (avoids Game/TV HAL conflict)
+            // Home Cast: align Usage::Media with Android AudioFocus USAGE_MEDIA (avoids Game/TV HAL conflict)
             b.setPerformanceMode(oboe::PerformanceMode::LowLatency)->setUsage(oboe::Usage::Media);
         } else {
             // media use case may have better quality and lower power

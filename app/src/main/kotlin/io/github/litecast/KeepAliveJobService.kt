@@ -1,8 +1,3 @@
-/*
- * Copyright (C) 2026 LiteCast contributors
- * SPDX-License-Identifier: GPL-3.0-only
- */
-
 package io.github.litecast
 
 import android.app.ActivityManager
@@ -28,7 +23,7 @@ import io.github.jqssun.airplay.get
 import io.github.jqssun.airplay.service.AirPlayService
 
 /**
- * "Keep LiteCast running" (off by default). Made for the XGIMI Z9X, whose firmware does not deliver
+ * "Keep Home Cast running" (off by default). Made for the XGIMI Z9X, whose firmware does not deliver
  * BOOT_COMPLETED to third-party apps and never restarts their services after a low-memory kill.
  *
  * Periodic jobs cannot run more often than every 15 minutes, so each job schedules the next one. Two

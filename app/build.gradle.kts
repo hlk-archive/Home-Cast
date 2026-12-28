@@ -11,7 +11,7 @@ val localProps = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
 }
 
-// LiteCast: TVs are ARM (many still run a 32-bit userland); -PwithX86 adds x86/x86_64 for emulators
+// Home Cast: TVs are ARM (many still run a 32-bit userland); -PwithX86 adds x86/x86_64 for emulators
 val allAbis = listOf("arm64-v8a", "armeabi-v7a") +
     if (providers.gradleProperty("withX86").isPresent) listOf("x86", "x86_64") else emptyList()
 
@@ -32,13 +32,13 @@ android {
     }
 
     defaultConfig {
-        // LiteCast: own application id so it installs next to upstream; namespace stays upstream's
+        // Home Cast: own application id so it installs alongside other players; namespace keeps its existing id
         applicationId = "io.github.litecast"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 21
         targetSdk = 37
-        versionCode = 32
-        versionName = "1.9.6"
+        versionCode = 39
+        versionName = "1.9.13"
 
     }
 
@@ -70,7 +70,7 @@ android {
         }
     }
 
-    // LiteCast: findings inherited from upstream live in the baseline; anything new fails lint
+    // Home Cast: known findings live in the baseline; anything new fails lint
     lint {
         baseline = file("lint-baseline.xml")
     }
@@ -83,7 +83,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        // LiteCast: the DLNA code uses java.util.function, streams and java.time (API 24-26)
+        // Home Cast: the DLNA code uses java.util.function, streams and java.time (API 24-26)
         isCoreLibraryDesugaringEnabled = true
     }
 

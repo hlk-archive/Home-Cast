@@ -1,11 +1,5 @@
 /*
- * Home Cast adaptation and subsequent modifications (2026).
- * SPDX-License-Identifier: GPL-3.0-only
- * Existing copyright and license notices remain applicable.
- */
-
-/*
- * Copyright (C) 2026 LiteCast contributors
+ * Home Cast (2026).
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -62,7 +56,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
@@ -348,25 +341,7 @@ private fun PlayerSession(
     val phase = svc?.preparation.collectOr(Preparation.NONE)
     val sid = svc?.mirrorSessionId.collectOr(0L)
     val seq = svc?.videoPlaySeq.collectOr(0L)
-    // A brief RAOP reconnect or poll must not replace the visible music artwork with
-    // a black/ready page. Real new video, mirroring, PIN and errors are immediate.
-    var holdMusic by remember(svc) { mutableStateOf(false) }
-    LaunchedEffect(cast, pin) {
-        if (pin != null) holdMusic = false
-        else when (cast) {
-            Mode.MUSIC -> holdMusic = true
-            Mode.IDLE, Mode.POLL -> {
-                if (holdMusic) delay(MUSIC_DISPLAY_GRACE_MS)
-                holdMusic = false
-            }
-            else -> holdMusic = false
-        }
-    }
-    val mode = when {
-        pin != null && svc != null -> Mode.PIN
-        holdMusic && (cast == Mode.IDLE || cast == Mode.POLL) -> Mode.MUSIC
-        else -> cast
-    }
+    val mode = if (pin != null && svc != null) Mode.PIN else cast
     LaunchedEffect(sid, seq) { onSessionBound(sid, seq) }
     LaunchedEffect(mode, phase, sid, seq) {
         if (svc != null) Diagnostics.appendAirPlay("player.mode selected=$mode reason=${svc.sessionSummary()}")
@@ -391,7 +366,7 @@ private fun PlayerSession(
             Mode.PIN -> PinView(pin.orEmpty())
             Mode.VIDEO -> VideoView(receiver, { onFinish("video_exit") }, surfaceVisible, onPlaybackSurfaceReady, onPlaybackSurfaceGone, onSurfaceView)
             Mode.MIRROR -> MirrorView(receiver, { onFinish("back_mirror") }, surfaceVisible, onSurfaceReady, onSurfaceGone, onSurfaceView)
-            Mode.MUSIC -> AirPlayMusic(receiver, holdPrevious = cast != Mode.MUSIC) { onFinish("back_music") }
+            Mode.MUSIC -> AirPlayMusic(receiver) { onFinish("back_music") }
             Mode.POLL, Mode.PREPARING -> Waiting(stringResource(R.string.lc_player_preparing))
             Mode.ERROR -> receiver.airPlayFailure.collectOr(null)?.let { ErrorCard(it, fatal = true) }
             Mode.IDLE -> Unit
@@ -421,25 +396,7 @@ private fun VideoView(
     val size = svc.videoPlaybackSize.collectOr(null)
     val tracks = svc.videoTracks.collectOr(VideoTracksState())
     val cues = svc.videoCues.collectOr(emptyList())
-    // Empty Tracks during prepare/retry are not a change back to video. The sender's
-    // audio MIME is just an initial hint; selected video tracks always take precedence.
-    var audioPage by remember(sequence, source) {
-        mutableStateOf(source == AirPlayService.VideoSource.DLNA && svc.dlnaLoadMime.startsWith("audio/", true))
-    }
-    val dlnaMusic = source == AirPlayService.VideoSource.DLNA &&
-        musicPageForTracks(audioPage, tracks.audioOnly, tracks.videoSelected)
-    SideEffect { audioPage = dlnaMusic }
-
-    // Do not even construct a native SurfaceView for pure audio. On some TVs it
-    // punches a hole in the composed music window, especially while buffering.
-    if (dlnaMusic) {
-        BackHandler(onBack = onFinish)
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            key(sequence) { DlnaMusic(svc, title, info, onFinish) }
-            if (error != null) ErrorCard(error, fatal = errorFatal)
-        }
-        return
-    }
+    val dlnaMusic = source == AirPlayService.VideoSource.DLNA && tracks.audioOnly && error == null
 
     var overlayUntil by remember { mutableLongStateOf(0L) }
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
@@ -471,6 +428,7 @@ private fun VideoView(
     BackHandler {
         when {
             display.open -> display.open = false
+            dlnaMusic -> onFinish()
             trackMenuOpen -> trackMenuOpen = false
             overlayVisible && info.playing && error == null -> overlayUntil = 0L
             else -> { svc.stopVideoPlayback(); onFinish() }
@@ -493,6 +451,7 @@ private fun VideoView(
             .focusRequester(focus)
             .focusable()
             .onPreviewKeyEvent { event ->
+                if (dlnaMusic) return@onPreviewKeyEvent false
                 val native = event.nativeKeyEvent
                 if (event.type == KeyEventType.KeyUp) {
                     when (native.keyCode) {
@@ -567,10 +526,7 @@ private fun VideoView(
             },
         contentAlignment = Alignment.Center,
     ) {
-        // Wait for DLNA track discovery before constructing the surface; a new
-        // audio item with generic MIME should never briefly mount a video plane.
-        val videoSurfaceNeeded = source != AirPlayService.VideoSource.DLNA || tracks.videoSelected || size != null
-        if (surfaceVisible && videoSurfaceNeeded) {
+        if (surfaceVisible) {
             VideoSurfaceView(
                 onSurfaceAvailable = onPlaybackSurfaceReady,
                 onSurfaceDestroyed = onPlaybackSurfaceGone,
@@ -579,6 +535,11 @@ private fun VideoView(
             )
         }
 
+        // Audio-only DLNA uses the same underlying Surface and its original lifecycle.
+        if (dlnaMusic) {
+            key(sequence) { DlnaMusic(svc, title, info, onFinish) }
+            return@Box
+        }
         if (cues.isNotEmpty() && error == null) {
             SubtitleOverlay(
                 cues = cues,
@@ -943,7 +904,7 @@ private fun TrackOptionRow(
 @Composable
 private fun SourceChip(text: String) {
     Box(
-        Modifier.clip(RoundedCornerShape(8.dp)).background(Tv.AccentSoft).padding(horizontal = 10.dp, vertical = 4.dp)
+        Modifier.glass(RoundedCornerShape(8.dp), strong = true, tint = Tv.Accent).padding(horizontal = 10.dp, vertical = 4.dp)
     ) { Text(text, style = Tv.Caption.copy(color = Tv.Accent, fontWeight = FontWeight.SemiBold)) }
 }
 

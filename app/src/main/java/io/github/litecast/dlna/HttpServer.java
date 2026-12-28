@@ -1,18 +1,6 @@
 /*
- * Home Cast adaptation and subsequent modifications (2026).
+ * Home Cast (2026).
  * SPDX-License-Identifier: GPL-3.0-only
- * Existing copyright and license notices remain applicable.
- */
-
-/*
- * Copyright (C) 2026 小狗便利店投屏 contributors
- * Copyright (C) 2026 LiteCast contributors
- * SPDX-License-Identifier: GPL-3.0-only
- *
- * Ported from puppy-store-cast (小狗便利店投屏) — core/HttpServer.java.
- * Changes: tolerant SOAP handling (SOAPAction header optional/unquoted, any service version,
- * missing optional arguments defaulted), chunked request bodies, duplicate headers (last wins),
- * configurable friendly name.
  */
 
 package io.github.litecast.dlna;

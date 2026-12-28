@@ -11,7 +11,7 @@ import io.github.litecast.diagnostics.Diagnostics
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        // LiteCast (after sony-airplay-tv): also restart after an app update, and never crash the receiver
+        // Home Cast: also restart after an app update, and never crash the receiver
         if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
             intent.action != Intent.ACTION_MY_PACKAGE_REPLACED &&
             intent.action != "android.intent.action.QUICKBOOT_POWERON") return
@@ -23,7 +23,7 @@ class BootReceiver : BroadcastReceiver() {
 
     companion object {
         /**
-         * LiteCast: shared with KeepAliveJobService; never overrides a receiver the user turned off.
+         * Home Cast: shared with KeepAliveJobService; never overrides a receiver the user turned off.
          * [background] marks a recovery the system may refuse, which is not a fault to report.
          */
         fun startReceiver(context: Context, background: Boolean = false) {

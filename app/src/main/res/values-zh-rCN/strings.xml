@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home Cast: Simplified Chinese for the upstream strings (notification, advanced settings) -->
+<!-- Home Cast: Simplified Chinese for the Chinese strings (notification, advanced settings) -->
 <resources>
     <string name="app_name">Home Cast</string>
 
@@ -203,4 +203,9 @@
     <string name="debug_audio_decode">解码：%1$s</string>
     <string name="debug_clients">发送端：%1$d</string>
     <string name="lc_mirror_retry_failed">电视视频解码器暂时无法启动，请断开屏幕镜像后重新连接。</string>
+    <string name="hc_lyrics_matching">正在匹配歌词…</string>
+    <string name="hc_lyrics_off">在线匹配歌词已关闭</string>
+    <string name="hc_lyrics_off_hint">可在 设置 → 在线匹配歌词 里打开。</string>
+    <string name="hc_lyrics_none">投屏端没有附带歌词</string>
+    <string name="hc_lyrics_none_hint">Home Cast 只显示投屏时随音频一起发来的歌词。多数手机音乐 App 只发歌名、歌手和封面，这类投屏没有歌词可显示。</string>
 </resources>
